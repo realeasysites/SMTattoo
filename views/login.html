@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d0a0b">
+<title>Sign in | Studio</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="manifest" href="/site.webmanifest">
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0d0a0b; color: #efe7dc; font: 17px/1.5 Georgia, serif; padding: 20px; }
+  .box { width: min(380px, 100%); text-align: center; }
+  img { width: 240px; max-width: 80%; margin: 0 auto 18px; display: block; }
+  h1 { font-size: 20px; letter-spacing: .2em; text-transform: uppercase; margin: 0 0 20px; font-weight: 600; }
+  input { width: 100%; box-sizing: border-box; padding: 16px; border: 2px solid #3a2a2c; background: #161113; color: #fff; font-size: 18px; }
+  input:focus { outline: none; border-color: #f2353a; }
+  button { width: 100%; margin-top: 12px; padding: 16px; border: 0; background: #c8161d; color: #fff; font-weight: 700; font-size: 18px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+  .err { background: #3a0d10; color: #ffb3b3; padding: 10px; margin-bottom: 12px; font-size: 15px; }
+  .err:empty { display: none; }
+</style>
+</head>
+<body>
+<form class="box" method="post" action="/admin/login">
+  <img src="/img/logo.webp" alt="Selena Maria Tattoos">
+  <h1>Studio dashboard</h1>
+  <div class="err" id="err"></div>
+  <label for="pw" style="position:absolute;left:-9999px">Password</label>
+  <input id="pw" type="password" name="password" placeholder="Password" autocomplete="current-password" autofocus required>
+  <button type="submit">Sign in</button>
+</form>
+<script>
+  var e = new URLSearchParams(location.search).get('e');
+  var m = { bad: 'Wrong password. Try again.', wait: 'Too many tries. Wait 15 minutes.', off: 'Login is off until ADMIN_PASSWORD is set on the server.' };
+  if (m[e]) document.getElementById('err').textContent = m[e];
+</script>
+</body>
+</html>

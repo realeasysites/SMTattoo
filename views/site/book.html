@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{{>head}}
+<script src="/js/book.js?v={{v}}" defer></script>
+</head>
+<body>
+{{>header}}
+<main>
+<section class="page-head">
+  <div class="shell">
+    <span class="label">Request a tattoo</span>
+    <h1>Let's make it <em>yours.</em></h1>
+    <p>Four quick steps. No app, no account. I look at every request myself and text you to confirm, so nothing's booked until you hear from me.</p>
+  </div>
+</section>
+
+<section class="order" id="book">
+  <div class="shell">
+    <form class="ticket" id="bookForm" novalidate enctype="multipart/form-data">
+      <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="tk-main">
+        <div class="tk-head">
+          <h2>Tattoo <em>request</em></h2>
+          <p class="tk-meta"><span>Selena Maria Tattoos</span><span>Greece, NY</span><span>Est. 2017</span></p>
+        </div>
+
+        <div id="formBody">
+          <fieldset class="tk-block" id="stepWhat">
+            <legend><i>I.</i>What are you getting?</legend>
+            <div class="flash-pick" id="flashPick" hidden>
+              <img id="flashImg" src="data:," alt="">
+              <div><span class="stub-label">Flash design</span><br><b id="flashTitle"></b> <span id="flashPrice" style="font-weight:700;color:var(--red2)"></span></div>
+              <button type="button" id="flashClear">Pick something else</button>
+            </div>
+            <div id="svcWrap"><p class="tk-tip">Loading…</p></div>
+            <p class="svc-blurb" id="svcBlurb" hidden></p>
+          </fieldset>
+
+          <fieldset class="tk-block" id="stepIdea">
+            <legend><i>II.</i>Your idea</legend>
+            <div class="tk-grid">
+              <label class="cell"><span>Where on your body? <b id="placeReq">*</b></span><input name="placement" maxlength="120" placeholder="Left forearm, ribs, back of hand…"></label>
+              <label class="cell">About how big?<input name="size" maxlength="60" placeholder="3 inches, palm size, half sleeve…"></label>
+            </div>
+            <div class="boxes" role="radiogroup" aria-label="Black and grey or color">
+              <span class="boxes-label">Shading</span>
+              <label><input type="radio" name="color" value="Black & grey" checked><i></i>Black &amp; grey</label>
+              <label><input type="radio" name="color" value="Color"><i></i>Color</label>
+              <label><input type="radio" name="color" value="Not sure"><i></i>Not sure</label>
+            </div>
+            <label class="cell notes"><span>Tell me about it <b id="ideaReq">*</b></span>
+              <textarea name="idea" maxlength="2000" placeholder="What it is, what it means to you, any words or names (spell them exactly), style you like…"></textarea>
+            </label>
+            <label class="drop" for="photos">
+              <input type="file" id="photos" name="photos" accept="image/*" multiple>
+              <span aria-hidden="true" style="font-size:30px;line-height:1">✚</span>
+              <span><b>Add reference photos</b><small>Up to 5. Screenshots, drawings, the spot on your body. Helpful, not required.</small></span>
+            </label>
+            <div class="thumbs" id="thumbs"></div>
+          </fieldset>
+
+          <fieldset class="tk-block" id="stepWhen">
+            <legend><i>III.</i>Pick a time</legend>
+            <p class="tk-tip" id="whenTip">Pick what you're getting first, and the open days show up here.</p>
+            <div class="cal" id="cal" hidden>
+              <div class="cal-top">
+                <button type="button" id="calPrev" aria-label="Previous month">‹</button>
+                <b id="calMonth">Month</b>
+                <button type="button" id="calNext" aria-label="Next month">›</button>
+              </div>
+              <div class="cal-grid" id="calGrid"></div>
+              <div class="cal-status" id="calStatus"><span style="color:var(--red2)">●</span> Open days · <span style="color:var(--gray)">●</span> I'm somewhere other than the studio that day</div>
+            </div>
+            <div id="timesWrap" hidden>
+              <p class="where" id="where"></p>
+              <div class="times" id="times" role="group" aria-label="Open start times"></div>
+            </div>
+            <button type="button" class="link-btn" id="noneWork">None of these work for me</button>
+            <label class="cell notes" id="altWrap" hidden>What days and times work for you? *
+              <textarea name="alt_times" maxlength="300" style="min-height:80px" placeholder="Weekday afternoons, any Saturday in March…"></textarea>
+            </label>
+          </fieldset>
+
+          <fieldset class="tk-block" id="stepYou">
+            <legend><i>IV.</i>About you</legend>
+            <div class="tk-grid">
+              <label class="cell">First name *<input name="first_name" required autocomplete="given-name" maxlength="40"></label>
+              <label class="cell">Last name *<input name="last_name" required autocomplete="family-name" maxlength="40"></label>
+              <label class="cell">Mobile number *<input name="phone" type="tel" required autocomplete="tel" inputmode="tel" placeholder="(585) 555-0123"></label>
+              <label class="cell">Email (optional)<input name="email" type="email" autocomplete="email" maxlength="120"></label>
+            </div>
+            <p class="tk-tip">I'll text this number to confirm. Your info stays with me and is never shared.</p>
+          </fieldset>
+
+          <div class="tk-foot">
+            <div class="boxes solo"><label><input type="checkbox" name="adult"><i></i>I'm 18 or older and will bring a valid photo ID.</label></div>
+            <div class="boxes solo"><label><input type="checkbox" name="policy"><i></i>I understand it's cash only, and that no-shows or cancelling within 24 hours are charged 35%.</label></div>
+            <p class="tk-warn" id="summary" hidden></p>
+            <button class="btn btn-red btn-big" type="submit" id="submitBtn" style="margin-top:18px">Send my request</button>
+            <p class="form-msg" id="formMsg" role="alert"></p>
+            <p class="tk-note">This is a request, not a booked appointment. I'll text you to confirm.</p>
+          </div>
+        </div>
+
+        <div class="closed-box" id="closedBox" hidden>
+          <h3>Books are closed for now</h3>
+          <p id="closedMsg"></p>
+          <a class="btn btn-red" href="sms:+15858772984" style="margin-top:14px">Text (585) 877-2984</a>
+        </div>
+
+        <div class="done" id="doneBox" hidden tabindex="-1">
+          <h3>Got it. Thank you!</h3>
+          <div class="done-code" id="doneCode">S-0000</div>
+          <p>I'll look over your idea and text you at <b id="donePhone"></b> to confirm or talk details.</p>
+          <p>It isn't booked until you hear from me. Need to add something? Text <a href="sms:+15858772984">(585) 877-2984</a> with your request number.</p>
+          <a class="btn btn-line" href="/work" style="margin-top:10px">Browse more work</a>
+        </div>
+      </div>
+
+      <aside class="tk-stub">
+        <p class="stub-label">Rather just text?</p>
+        <a class="stub-phone" href="sms:+15858772984">(585) 877-2984</a>
+        <p>Texts get answered faster than calls.</p>
+        <a class="stub-call" href="tel:+15858772984">Tap to call</a>
+        <p class="stub-deal"><b>Cash only.</b> $100 shop minimum. Every piece is quoted by size, detail and placement.</p>
+        <p class="stub-deal">No-shows and cancellations within 24 hours are charged <b>35%</b>.</p>
+        <p class="stub-area"><b>The studio</b><br>{{studio_address}}</p>
+      </aside>
+    </form>
+  </div>
+</section>
+</main>
+{{>footer}}
+</body>
+</html>

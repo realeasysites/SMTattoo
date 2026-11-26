@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d0a0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Studio">
+<title>Studio | Selena Maria Tattoos</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/img/icon-180.png">
+<link rel="manifest" href="/site.webmanifest">
+<style>
+:root{--ink:#0d0a0b;--ink2:#161113;--stone:#221b1d;--line:#3a2c2e;--bone:#efe7dc;--gray:#a39a95;--red:#c8161d;--red2:#f2353a;--ok:#3fa46a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color-scheme:dark;background:var(--ink);color:var(--bone);font:17px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;padding-bottom:40px}
+a{color:var(--red2)}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;background:rgba(13,10,11,.96);border-bottom:2px solid var(--red);padding:10px 16px;display:flex;align-items:center;gap:12px}
+header img{height:40px;width:auto}
+header .who{margin-left:auto;font-size:13px;color:var(--gray);text-align:right}
+header form button{background:none;border:1px solid var(--line);padding:6px 10px;cursor:pointer;font-size:13px}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--line);position:sticky;top:62px;background:var(--ink);z-index:19}
+nav.tabs button{flex:none;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--ink2);cursor:pointer;font-weight:600}
+nav.tabs button[aria-current]{background:var(--red);border-color:var(--red);color:#fff}
+nav.tabs .n{display:inline-block;min-width:22px;margin-left:6px;padding:0 6px;border-radius:11px;background:#fff;color:var(--red);font-size:13px;text-align:center}
+main{width:min(1100px,100%);margin:0 auto;padding:16px}
+h2{font-size:22px;margin:6px 0 14px;letter-spacing:.02em}
+h3{font-size:18px;margin:18px 0 10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chips button{min-height:42px;padding:6px 14px;border:1px solid var(--line);background:var(--ink2);cursor:pointer;border-radius:22px}
+.chips button[aria-pressed=true]{background:var(--bone);color:var(--ink);border-color:var(--bone)}
+.chips .n{font-weight:700;margin-left:4px;color:var(--red2)}
+.chips button[aria-pressed=true] .n{color:var(--red)}
+.list{display:grid;gap:10px}
+.card{border:1px solid var(--line);background:var(--ink2);padding:14px 16px;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center}
+.card:hover{border-color:var(--red)}
+.card b{font-size:18px}
+.card .sub{color:var(--gray);font-size:15px}
+.card .when{font-weight:700;color:var(--red2);text-align:right;font-size:15px}
+.badge{display:inline-block;padding:2px 9px;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;border:1px solid var(--line);margin-left:6px;vertical-align:middle}
+.badge.requested{background:var(--red);border-color:var(--red);color:#fff}
+.badge.scheduled{background:var(--bone);color:var(--ink)}
+.empty{padding:30px;text-align:center;color:var(--gray);border:1px dashed var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border:1px solid var(--bone);background:transparent;cursor:pointer;font-weight:700;text-decoration:none;color:var(--bone)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.white{background:var(--bone);color:var(--ink)}
+.btn.ghost{border-color:var(--line)}
+.btn.danger{border-color:#6e1b1f;color:#ff8b8b}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14.5px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13.5px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:.06em}
+input[type=text],input[type=tel],input[type=email],input[type=date],input[type=number],input[type=time],input[type=password],input[type=url],select,textarea{width:100%;min-height:46px;padding:10px 12px;background:var(--ink);border:1px solid var(--line);color:var(--bone);font-size:17px;text-transform:none;letter-spacing:0;font-weight:400}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.panel{border:1px solid var(--line);background:var(--ink2);padding:16px;margin-bottom:14px}
+.muted{color:var(--gray);font-size:15px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--bone);color:var(--ink);padding:12px 18px;font-weight:700;z-index:100;max-width:92vw;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.toast.err{background:var(--red);color:#fff}
+/* drawer */
+.drawer{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.7);display:flex;justify-content:flex-end}
+.drawer .sheet{width:min(720px,100%);height:100%;overflow:auto;background:var(--ink);border-left:2px solid var(--red);padding:18px 18px 60px}
+.drawer .close{float:right;width:48px;height:48px;border:1px solid var(--line);background:var(--ink2);font-size:26px;cursor:pointer}
+dl.facts{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;margin:0}
+dl.facts dt{color:var(--gray);font-size:14px;text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
+dl.facts dd{margin:0;white-space:pre-wrap;word-break:break-word}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.pics figure{margin:0;position:relative;border:1px solid var(--line)}
+.pics img{width:100%;aspect-ratio:1;object-fit:cover;display:block;cursor:zoom-in}
+.pics figcaption{font-size:12px;color:var(--gray);padding:3px 6px;display:flex;justify-content:space-between}
+.pics figcaption button{background:none;border:0;color:#ff8b8b;cursor:pointer}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:8px}
+.times button{min-height:44px;border:1px solid var(--line);background:var(--ink);cursor:pointer;font-weight:600}
+.times button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.stages{display:flex;flex-wrap:wrap;gap:6px}
+.stages button{min-height:40px;padding:6px 12px;border:1px solid var(--line);background:var(--ink2);cursor:pointer}
+.stages button[aria-pressed=true]{background:var(--bone);color:var(--ink);font-weight:700}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.gi{border:1px solid var(--line);background:var(--ink2)}
+.gi img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.gi .b{padding:8px;display:grid;gap:6px}
+.gi .b .row{gap:6px}
+.gi .b .row button{flex:1;min-height:38px;border:1px solid var(--line);background:var(--ink);cursor:pointer}
+table{width:100%;border-collapse:collapse}
+td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--gray);text-transform:uppercase;letter-spacing:.05em}
+.hours-row{display:grid;grid-template-columns:70px 90px 1fr 1fr;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--red2);font-weight:700}
+.lb{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:16px}
+.lb img{max-width:100%;max-height:92vh}
+@media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr}dl.facts{grid-template-columns:1fr}dl.facts dt{padding-top:8px}.hours-row{grid-template-columns:52px 70px 1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <img src="/img/logo-sm.webp" alt="Selena Maria Tattoos">
+  <div class="who" id="who"></div>
+  <form method="post" action="/admin/logout"><button type="submit">Sign out</button></form>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-tab="projects" aria-current="page">Clients &amp; requests</button>
+  <button data-tab="events" data-owner>Event inquiries</button>
+  <button data-tab="gallery">Portfolio &amp; flash</button>
+  <button data-tab="schedule">Schedule</button>
+  <button data-tab="expos" data-owner>Expos</button>
+  <button data-tab="prices" data-owner>Prices &amp; packages</button>
+  <button data-tab="settings" data-owner>Settings</button>
+</nav>
+<main>
+  <!-- CLIENTS & REQUESTS -->
+  <section data-view="projects">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <h2>Clients &amp; requests</h2>
+      <button class="btn sm ghost" id="addClientBtn">+ Add a client</button>
+    </div>
+    <div class="chips" id="pChips">
+      <button data-v="requested" aria-pressed="true">New requests <span class="n" data-c="requested"></span></button>
+      <button data-v="working">Designing <span class="n" data-c="working"></span></button>
+      <button data-v="upcoming">Booked <span class="n" data-c="scheduled"></span></button>
+      <button data-v="healing">Healing <span class="n" data-c="healing2"></span></button>
+      <button data-v="followup">4-week follow-ups <span class="n" data-c="followup"></span></button>
+      <button data-v="closed">Finished &amp; closed</button>
+      <button data-v="search">Search</button>
+    </div>
+    <div id="searchWrap" hidden style="margin-bottom:12px"><input type="text" id="searchBox" placeholder="Name, request # or phone"></div>
+    <div class="list" id="pList"></div>
+
+    <div class="panel" id="addClient" hidden style="margin-top:16px">
+      <h3 style="margin-top:0">Add a client</h3>
+      <p class="muted">For walk-ins, DMs or anyone who booked another way. They start in "Designing".</p>
+      <div class="grid2">
+        <label class="f">First name<input type="text" id="acFirst"></label>
+        <label class="f">Last name<input type="text" id="acLast"></label>
+        <label class="f" data-owner>Mobile<input type="tel" id="acPhone"></label>
+        <label class="f">Service<select id="acService"></select></label>
+      </div>
+      <label class="f" style="margin-top:10px">The idea<textarea id="acIdea"></textarea></label>
+      <div class="row" style="margin-top:12px"><button class="btn red" id="acSave">Add client</button><button class="btn ghost" id="acCancel">Cancel</button></div>
+    </div>
+  </section>
+
+  <!-- EVENT INQUIRIES -->
+  <section data-view="events" hidden>
+    <h2>Wedding &amp; business inquiries</h2>
+    <div class="list" id="eList"></div>
+  </section>
+
+  <!-- GALLERY -->
+  <section data-view="gallery" hidden>
+    <h2>Portfolio &amp; flash</h2>
+    <div class="chips" id="gChips"><button data-k="work" aria-pressed="true">Portfolio</button><button data-k="flash">Flash</button></div>
+    <div class="panel" data-owner>
+      <h3 style="margin-top:0" id="upTitle">Add to portfolio</h3>
+      <div class="grid3">
+        <label class="f">Title (optional)<input type="text" id="upName" placeholder="Rose forearm piece"></label>
+        <label class="f" id="upPriceWrap" hidden>Flash price<input type="text" id="upPrice" placeholder="$120"></label>
+        <label class="f">Photos<input type="file" id="upFiles" accept="image/*" multiple></label>
+      </div>
+      <button class="btn red" id="upGo" style="margin-top:12px">Upload</button>
+      <p class="muted">Photos are resized and show up on the website right away. Newest goes first.</p>
+    </div>
+    <div class="gal" id="gList"></div>
+  </section>
+
+  <!-- SCHEDULE -->
+  <section data-view="schedule" hidden>
+    <h2>Schedule</h2>
+    <div class="panel">
+      <h3 style="margin-top:0">Upcoming appointments</h3>
+      <div class="list" id="upList"></div>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:0">Weekly hours</h3>
+      <p class="muted">Clients can only pick times inside these hours. Anything on your Google Calendar is blocked out automatically.</p>
+      <div id="hoursRows"></div>
+      <button class="btn red" id="saveHours" style="margin-top:12px" data-owner>Save hours</button>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:0">Days off &amp; away days</h3>
+      <p class="muted">Block a day (or a stretch of days), or say where you'll be that day so clients see the right location.</p>
+      <div data-owner>
+        <div class="grid3">
+          <label class="f">From<input type="date" id="dFrom"></label>
+          <label class="f">To (optional)<input type="date" id="dTo"></label>
+          <label class="f">What's happening<select id="dType"><option value="closed">Closed / no bookings</option><option value="away">Booking somewhere else</option></select></label>
+        </div>
+        <div class="grid2" style="margin-top:10px">
+          <label class="f" id="dLocWrap" hidden>Location clients will see<input type="text" id="dLoc" placeholder="Guest spot at …, Buffalo NY"></label>
+          <label class="f">Note (optional, shows to clients)<input type="text" id="dNote" placeholder="Expo weekend"></label>
+        </div>
+        <button class="btn red" id="dSave" style="margin-top:12px">Save</button>
+      </div>
+      <table style="margin-top:14px"><thead><tr><th>Date</th><th>Status</th><th></th></tr></thead><tbody id="dList"></tbody></table>
+    </div>
+  </section>
+
+  <!-- EXPOS -->
+  <section data-view="expos" hidden>
+    <h2>Expos &amp; appearances</h2>
+    <div class="panel">
+      <h3 style="margin-top:0" id="exTitle">Add an expo</h3>
+      <input type="hidden" id="exId">
+      <div class="grid2">
+        <label class="f">Name<input type="text" id="exName" placeholder="Rochester Tattoo Expo"></label>
+        <label class="f">City<input type="text" id="exCity" placeholder="Rochester, NY"></label>
+        <label class="f">Starts<input type="date" id="exStart"></label>
+        <label class="f">Ends (optional)<input type="date" id="exEnd"></label>
+        <label class="f">Link (optional)<input type="url" id="exLink"></label>
+        <label class="f">Note (optional)<input type="text" id="exNote" placeholder="Booth 14 · walk-ins welcome"></label>
+      </div>
+      <div class="row" style="margin-top:12px"><button class="btn red" id="exSave">Save expo</button><button class="btn ghost" id="exClear">Clear</button></div>
+    </div>
+    <table><thead><tr><th>Expo</th><th>When</th><th></th></tr></thead><tbody id="exList"></tbody></table>
+  </section>
+
+  <!-- PRICES -->
+  <section data-view="prices" hidden>
+    <h2>Prices &amp; packages</h2>
+    <p class="muted">These show on the booking page and the wedding and events pages. "Minutes" is how long to hold on your calendar.</p>
+    <div class="panel">
+      <h3 style="margin-top:0">Services</h3>
+      <div style="overflow-x:auto"><table><thead><tr><th>Service</th><th>Group</th><th>Price</th><th>Minutes</th><th>Description</th><th>On site</th><th></th></tr></thead><tbody id="svcRows"></tbody></table></div>
+      <button class="btn ghost sm" id="svcAdd" style="margin-top:10px">+ Add a service</button>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:0">Wedding &amp; business packages</h3>
+      <div style="overflow-x:auto"><table><thead><tr><th>Type</th><th>Name</th><th>Price</th><th>Details</th><th></th></tr></thead><tbody id="pkgRows"></tbody></table></div>
+      <button class="btn ghost sm" id="pkgAdd" style="margin-top:10px">+ Add a package</button>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section data-view="settings" hidden>
+    <h2>Settings</h2>
+    <div class="panel" id="statusPanel"></div>
+    <div class="panel">
+      <h3 style="margin-top:0">Booking</h3>
+      <label class="row" style="gap:10px;font-weight:700"><input type="checkbox" id="sOpen" style="width:24px;height:24px"> Taking new requests on the website</label>
+      <div class="grid3" style="margin-top:12px">
+        <label class="f">Earliest booking (days from today)<input type="number" id="sLead" min="0" max="60"></label>
+        <label class="f">How far out clients can book (days)<input type="number" id="sMax" min="7" max="365"></label>
+        <label class="f">Start times every<select id="sStep"><option value="30">30 minutes</option><option value="60">1 hour</option></select></label>
+      </div>
+      <label class="f" style="margin-top:10px">Message when books are closed<input type="text" id="sClosed"></label>
+      <label class="f" style="margin-top:10px">Banner across the top of the site (leave blank for none)<input type="text" id="sAnn" placeholder="Books open for January! · Flash Friday this week"></label>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:0">Studio</h3>
+      <div class="grid2">
+        <label class="f">Studio name (in texts)<input type="text" id="sName"></label>
+        <label class="f">Studio address<input type="text" id="sAddr"></label>
+        <label class="f">Name for the second login<input type="text" id="sStaff"></label>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:0">Ready-to-send texts</h3>
+      <p class="muted">These fill in automatically when you tap a text button. {first} = their first name, {when} = day and time, {where} = location, {site} = your website.</p>
+      <label class="f">Booking confirmation<textarea id="sConfirm"></textarea></label>
+      <label class="f" style="margin-top:10px">Aftercare<textarea id="sAfter" style="min-height:130px"></textarea></label>
+      <label class="f" style="margin-top:10px">4-week follow-up<textarea id="sFollow"></textarea></label>
+    </div>
+    <button class="btn red" id="sSave">Save settings</button>
+  </section>
+</main>
+
+<div class="drawer" id="drawer" hidden><div class="sheet" id="sheet"></div></div>
+
+<script>
+(function(){
+var ME={role:'staff'},TAB='projects',VIEW='requested',SERVICES=[],GKIND='work',OPEN_ID=null;
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function toast(t,err){var d=document.createElement('div');d.className='toast'+(err?' err':'');d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},err?5000:2600)}
+function api(method,url,body){
+  var o={method:method,headers:{}};
+  if(body instanceof FormData)o.body=body;else if(body!==undefined){o.headers['Content-Type']='application/json';o.body=JSON.stringify(body)}
+  return fetch(url,o).then(function(r){if(r.status===401){location.href='/admin/login';throw new Error('Signed out')}return r.json().catch(function(){return{}}).then(function(j){if(!r.ok){var e=new Error(j.error||'Something went wrong');e.data=j;throw e}return j})});
+}
+var owner=function(){return ME.role==='owner'};
+function t12(hm){if(!hm)return'';var p=hm.split(':'),h=+p[0];return((h+11)%12+1)+(+p[1]?':'+p[1]:'')+(h<12?' AM':' PM')}
+function nice(d){return d?new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'}):''}
+function ago(s){if(!s)return'';var t=new Date(s.replace(' ','T')+'Z'),m=Math.round((Date.now()-t)/60000);if(m<60)return m+' min ago';if(m<1440)return Math.round(m/60)+' hr ago';return Math.round(m/1440)+' days ago'}
+function sms(phone,body){return 'sms:+1'+phone+'?&body='+encodeURIComponent(body||'')}
+var STAGE_LABEL={requested:'New request',design:'Designing',approved:'Approved',scheduled:'Booked',completed:'Tattooed',healing:'Healing',done:'Finished',denied:'Turned down',cancelled:'Cancelled'};
+
+// ---------- boot ----------
+api('GET','/api/admin/me').then(function(me){
+  ME=me;
+  $('who').innerHTML=(owner()?'Signed in as <b>Selena</b>':'Signed in as <b>'+esc(me.staff_label)+'</b>')+(me.calendar?'<br>Google Calendar linked':'<br>Calendar not linked yet');
+  if(!owner())[].forEach.call(document.querySelectorAll('[data-owner]'),function(el){el.hidden=true});
+  api('GET','/api/admin/services').then(function(j){SERVICES=j.services;$('acService').innerHTML='<option value="">Pick one</option>'+SERVICES.map(function(s){return'<option value="'+s.id+'">'+esc(s.name)+'</option>'}).join('')});
+  var h=location.hash;
+  if(/^#p\d+/.test(h)){loadProjects();openProject(+h.slice(2))}
+  else if(h==='#events'&&owner())go('events');else loadProjects();
+});
+$('tabs').addEventListener('click',function(e){var b=e.target.closest('button[data-tab]');if(b)go(b.getAttribute('data-tab'))});
+function go(tab){
+  TAB=tab;
+  [].forEach.call(document.querySelectorAll('#tabs button'),function(b){if(b.getAttribute('data-tab')===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  [].forEach.call(document.querySelectorAll('[data-view]'),function(s){s.hidden=s.getAttribute('data-view')!==tab});
+  ({projects:loadProjects,events:loadEvents,gallery:loadGallery,schedule:loadSchedule,expos:loadExpos,prices:loadPrices,settings:loadSettings})[tab]();
+  scrollTo(0,0);
+}
+
+// ---------- clients & requests ----------
+$('pChips').addEventListener('click',function(e){var b=e.target.closest('button[data-v]');if(!b)return;VIEW=b.getAttribute('data-v');[].forEach.call($('pChips').children,function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});$('searchWrap').hidden=VIEW!=='search';if(VIEW==='search')$('searchBox').focus();loadProjects()});
+var st;$('searchBox').addEventListener('input',function(){clearTimeout(st);st=setTimeout(loadProjects,250)});
+function loadProjects(){
+  var map={requested:'requested',working:'open',upcoming:'upcoming',healing:'open',followup:'followup',closed:'all',search:'search'};
+  var url='/api/admin/projects?view='+map[VIEW]+(VIEW==='search'?'&q='+encodeURIComponent($('searchBox').value):'');
+  if(VIEW==='search'&&!$('searchBox').value.trim()){$('pList').innerHTML='<div class="empty">Type a name to search.</div>';return}
+  api('GET',url).then(function(j){
+    var c=j.counts;
+    var counts={requested:c.requested||0,working:(c.design||0)+(c.approved||0),scheduled:c.scheduled||0,healing2:(c.completed||0)+(c.healing||0),followup:c.followup||0};
+    [].forEach.call(document.querySelectorAll('[data-c]'),function(el){var n=counts[el.getAttribute('data-c')];el.textContent=n||''});
+    var nav=document.querySelector('#tabs [data-tab=projects]');nav.innerHTML='Clients &amp; requests'+(counts.requested?'<span class="n">'+counts.requested+'</span>':'');
+    var list=j.projects;
+    if(VIEW==='working')list=list.filter(function(p){return p.stage==='design'||p.stage==='approved'});
+    if(VIEW==='healing')list=list.filter(function(p){return p.stage==='completed'||p.stage==='healing'});
+    if(VIEW==='closed')list=list.filter(function(p){return['done','denied','cancelled'].indexOf(p.stage)>-1});
+    $('pList').innerHTML=list.length?list.map(card).join(''):'<div class="empty">'+({requested:'No new requests right now.',followup:'Nobody is due for a 4-week check-in.',upcoming:'Nothing booked yet.'}[VIEW]||'Nothing here.')+'</div>';
+  }).catch(function(e){toast(e.message,1)});
+}
+function card(p){
+  var when=p.stage==='scheduled'?p.when:(p.pref_date?'Wants '+nice(p.pref_date)+' '+t12(p.pref_time):(p.alt_times?'Flexible':''));
+  return '<div class="card" data-id="'+p.id+'" tabindex="0" role="button"><div><b>'+esc(p.first_name+' '+p.last_name)+'</b><span class="badge '+p.stage+'">'+STAGE_LABEL[p.stage]+'</span><div class="sub">'+esc(p.service_name||'')+(p.placement?' · '+esc(p.placement):'')+' · '+esc(p.code)+' · '+ago(p.created_at)+(p.files.length?' · 📷 '+p.files.length:'')+'</div></div><div class="when">'+esc(when)+'</div></div>';
+}
+$('pList').addEventListener('click',function(e){var c=e.target.closest('.card');if(c)openProject(+c.getAttribute('data-id'))});
+$('pList').addEventListener('keydown',function(e){if(e.key==='Enter'){var c=e.target.closest('.card');if(c)openProject(+c.getAttribute('data-id'))}});
+$('upList').addEventListener('click',function(e){var c=e.target.closest('.card');if(c)openProject(+c.getAttribute('data-id'))});
+
+$('addClientBtn').onclick=function(){$('addClient').hidden=false;$('acFirst').focus()};
+$('acCancel').onclick=function(){$('addClient').hidden=true};
+$('acSave').onclick=function(){
+  api('POST','/api/admin/projects',{first_name:$('acFirst').value,last_name:$('acLast').value,phone:$('acPhone').value,service_id:$('acService').value,idea:$('acIdea').value})
+  .then(function(j){['acFirst','acLast','acPhone','acIdea'].forEach(function(i){$(i).value=''});$('addClient').hidden=true;toast('Client added');openProject(j.id);loadProjects()}).catch(function(e){toast(e.message,1)});
+};
+
+// ---------- project drawer ----------
+function closeDrawer(){$('drawer').hidden=true;OPEN_ID=null;document.body.style.overflow='';if(location.hash)history.replaceState(null,'',location.pathname)}
+$('drawer').addEventListener('click',function(e){if(e.target===$('drawer'))closeDrawer()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('drawer').hidden)closeDrawer()});
+function openProject(id){
+  OPEN_ID=id;
+  api('GET','/api/admin/projects/'+id).then(function(j){draw(j.project,j.history)}).catch(function(e){toast(e.message,1)});
+}
+function draw(p,past){
+  var o=owner(),stages=['requested','design','approved','completed','healing','done'];
+  var h='<button class="close" aria-label="Close">×</button>';
+  h+='<h2 style="margin-top:4px">'+esc(p.first_name+' '+p.last_name)+'</h2><div class="muted">'+esc(p.code)+' · '+STAGE_LABEL[p.stage]+' · came in '+ago(p.created_at)+(p.source==='staff'?' · added by hand':'')+'</div>';
+  if(o&&p.phone){
+    h+='<div class="row" style="margin:14px 0"><a class="btn red" href="'+sms(p.phone,'Hi '+p.first_name+', it\'s Selena from Selena Maria Tattoos! ')+'">Text '+esc(p.first_name)+'</a><a class="btn ghost" href="tel:+1'+p.phone+'">Call '+esc(p.phone_fmt)+'</a></div>';
+  }
+  if(p.stage==='scheduled')h+='<div class="panel" style="border-color:var(--red)"><b style="font-size:19px">Booked: '+esc(p.when)+'</b><div class="muted">'+esc(p.location||'')+' · '+p.minutes+' min</div>'+(o&&p.phone?'<div class="row" style="margin-top:10px"><a class="btn white sm" href="'+sms(p.phone,p.texts.confirm)+'">Send confirmation text</a></div>':'')+'</div>';
+  h+='<h3>The tattoo</h3><dl class="facts">';
+  [['Service',p.service_name],['Placement',p.placement],['Size',p.size],['Shading',p.color],['Idea',p.idea],['Wanted time',p.pref_date?nice(p.pref_date)+' at '+t12(p.pref_time):''],['Days that work',p.alt_times],['Location',p.stage!=='scheduled'?p.location:''],['Email',o?p.email:'']].forEach(function(r){if(r[1])h+='<dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd>'});
+  h+='</dl>';
+  h+='<h3>Photos</h3>';
+  h+=p.files.length?'<div class="pics">'+p.files.map(function(f){return'<figure><img src="/api/admin/files/'+f.id+'" alt="" loading="lazy" data-zoom><figcaption><span>'+({ref:'Reference',progress:'Progress',done:'Finished'}[f.kind])+'</span>'+(o?'<button data-delfile="'+f.id+'" aria-label="Delete photo">Delete</button>':'')+'</figcaption></figure>'}).join('')+'</div>':'<p class="muted">No photos yet.</p>';
+  h+='<div class="row" style="margin-top:10px"><select id="fKind" style="width:auto"><option value="progress">Progress / design</option><option value="done">Finished or healed</option><option value="ref">Reference</option></select><label class="btn ghost sm">Add photos<input type="file" id="fFiles" accept="image/*" multiple hidden></label></div>';
+  h+='<h3>Private notes</h3><textarea id="pNotes" placeholder="Only you'+(o?' and your '+esc(ME.staff_label.toLowerCase()):'')+' can see this.">'+esc(p.notes)+'</textarea><button class="btn ghost sm" id="pNotesSave" style="margin-top:8px">Save notes</button>';
+  if(o){
+    h+='<h3>'+(p.stage==='scheduled'?'Move the appointment':'Schedule it')+'</h3><div class="panel"><div class="grid3"><label class="f">Day<input type="date" id="scDate" value="'+esc(p.stage==='scheduled'?p.appt_start.slice(0,10):(p.pref_date||''))+'"></label><label class="f">Hold for (minutes)<input type="number" id="scMin" min="15" max="720" step="15" value="'+p.minutes+'"></label><label class="f">Or type a start time<input type="time" id="scTime" value="'+esc(p.stage==='scheduled'?p.appt_start.slice(11):(p.pref_time||''))+'"></label></div><div id="scInfo" class="muted" style="margin-top:8px"></div><div class="times" id="scTimes"></div><label class="f" style="margin-top:10px">Location<input type="text" id="scLoc" value="'+esc(p.location||'')+'" placeholder="Leave blank for the studio"></label>'+(p.email?'<label class="row" style="margin-top:10px;gap:8px"><input type="checkbox" id="scEmail" checked style="width:22px;height:22px"> Also email them the confirmation</label>':'')+'<button class="btn red" id="scGo" style="margin-top:12px">'+(p.stage==='scheduled'?'Move it':'Book it')+(ME.calendar?' + add to Google Calendar':'')+'</button></div>';
+  }
+  h+='<h3>Where it\'s at</h3><div class="stages">'+stages.map(function(s){return'<button data-stage="'+s+'" aria-pressed="'+(p.stage===s)+'">'+STAGE_LABEL[s]+'</button>'}).join('')+'</div>';
+  if(o&&p.phone&&['completed','healing','done'].indexOf(p.stage)>-1){
+    h+='<div class="row" style="margin-top:12px"><a class="btn white sm" href="'+sms(p.phone,p.texts.aftercare)+'">Send aftercare text</a><a class="btn white sm" href="'+sms(p.phone,p.texts.followup)+'" id="fuLink">Send 4-week follow-up</a>'+(p.followed_up_at?'<span class="muted">Followed up '+ago(p.followed_up_at)+'</span>':'')+'</div>';
+  }
+  if(past&&past.length)h+='<h3>Past visits</h3><div class="list">'+past.map(function(x){return'<div class="card" data-hist="'+x.id+'"><div><b>'+esc(x.service_name||'Tattoo')+'</b><div class="sub">'+esc(x.code)+' · '+STAGE_LABEL[x.stage]+'</div></div><div class="when">'+esc(x.appt_start?nice(x.appt_start.slice(0,10)):'')+'</div></div>'}).join('')+'</div>';
+  if(o)h+='<h3>Close it out</h3><div class="row"><button class="btn danger sm" data-stage="denied">Turn down</button><button class="btn danger sm" data-stage="cancelled">Cancel'+(p.stage==='scheduled'?' appointment':'')+'</button><button class="btn danger sm" id="pDelete">Delete for good</button></div>';
+  $('sheet').innerHTML=h;$('drawer').hidden=false;document.body.style.overflow='hidden';
+  if(location.hash!=='#p'+p.id)history.replaceState(null,'','#p'+p.id);
+  wire(p);
+}
+function wire(p){
+  var sh=$('sheet');
+  sh.querySelector('.close').onclick=closeDrawer;
+  sh.onclick=function(e){
+    var z=e.target.closest('[data-zoom]');if(z){var lb=document.createElement('div');lb.className='lb';lb.innerHTML='<img src="'+z.src+'" alt="">';lb.onclick=function(){lb.remove()};document.body.appendChild(lb);return}
+    var df=e.target.closest('[data-delfile]');if(df){if(confirm('Delete this photo?'))api('DELETE','/api/admin/files/'+df.getAttribute('data-delfile')).then(function(){openProject(p.id)});return}
+    var hs=e.target.closest('[data-hist]');if(hs){openProject(+hs.getAttribute('data-hist'));return}
+    var sb=e.target.closest('[data-stage]');if(sb){
+      var s=sb.getAttribute('data-stage');
+      if((s==='cancelled'||s==='denied')&&!confirm(s==='cancelled'?'Cancel this'+(p.stage==='scheduled'?' appointment? It comes off your Google Calendar.':'?'):'Turn down this request?'))return;
+      api('PATCH','/api/admin/projects/'+p.id,{stage:s}).then(function(){toast('Updated');openProject(p.id);loadProjects()}).catch(function(e){toast(e.message,1)});
+    }
+  };
+  $('pNotesSave').onclick=function(){api('PATCH','/api/admin/projects/'+p.id,{notes:$('pNotes').value}).then(function(){toast('Notes saved')}).catch(function(e){toast(e.message,1)})};
+  $('fFiles').onchange=function(){var fd=new FormData();fd.append('kind',$('fKind').value);[].forEach.call(this.files,function(f){fd.append('photos',f)});toast('Uploading…');api('POST','/api/admin/projects/'+p.id+'/files',fd).then(function(){toast('Photos added');openProject(p.id)}).catch(function(e){toast(e.message,1)})};
+  var fu=$('fuLink');if(fu)fu.addEventListener('click',function(){api('PATCH','/api/admin/projects/'+p.id,{followed_up:true}).then(function(){loadProjects()})});
+  var del=$('pDelete');if(del)del.onclick=function(){if(!confirm('Delete '+p.first_name+'\'s request and photos for good? This can\'t be undone.'))return;api('DELETE','/api/admin/projects/'+p.id).then(function(){toast('Deleted');closeDrawer();loadProjects()}).catch(function(e){toast(e.message,1)})};
+  if(!owner())return;
+  function loadTimes(){
+    var d=$('scDate').value;$('scTimes').innerHTML='';if(!d){$('scInfo').textContent='Pick a day to see open times.';return}
+    $('scInfo').textContent='Checking…';
+    api('GET','/api/admin/slots?date='+d+'&minutes='+$('scMin').value+'&ignore='+p.id).then(function(j){
+      if(!$('scLoc').value)$('scLoc').placeholder=j.location;
+      $('scInfo').textContent=j.closed?'You\'re closed that day. You can still type a time.':(j.times.length?'Open start times ('+t12(j.hours[0])+'–'+(j.hours[1]==='24:00'?'midnight':t12(j.hours[1]))+'):':'Nothing open that fits. You can still type a time.');
+      $('scTimes').innerHTML=j.times.map(function(t){return'<button type="button" data-t="'+t+'" aria-pressed="'+($('scTime').value===t)+'">'+t12(t)+'</button>'}).join('');
+    }).catch(function(e){$('scInfo').textContent=e.message});
+  }
+  $('scDate').onchange=loadTimes;$('scMin').onchange=loadTimes;loadTimes();
+  $('scTimes').onclick=function(e){var b=e.target.closest('button[data-t]');if(!b)return;$('scTime').value=b.getAttribute('data-t');[].forEach.call($('scTimes').children,function(x){x.setAttribute('aria-pressed',x===b?'true':'false')})};
+  $('scGo').onclick=function(force){
+    var body={date:$('scDate').value,time:$('scTime').value,minutes:$('scMin').value,location:$('scLoc').value,email_client:!!($('scEmail')&&$('scEmail').checked),force:force===true};
+    $('scGo').disabled=true;
+    api('POST','/api/admin/projects/'+p.id+'/schedule',body).then(function(j){
+      toast(j.calendar?'Booked and on your Google Calendar':'Booked');loadProjects();draw(j.project);
+    }).catch(function(e){
+      if(e.data&&e.data.clash&&confirm(e.message))return $('scGo').onclick(true);
+      toast(e.message,1);
+    }).finally(function(){var b=$('scGo');if(b)b.disabled=false});
+  };
+}
+
+// ---------- event inquiries ----------
+function loadEvents(){
+  api('GET','/api/admin/inquiries').then(function(j){
+    $('eList').innerHTML=j.inquiries.length?j.inquiries.map(function(q){
+      return '<div class="panel" data-q="'+q.id+'"><div class="row" style="justify-content:space-between"><div><b style="font-size:18px">'+esc(q.kind==='wedding'?'Wedding':'Business')+': '+esc(q.business||q.name)+'</b><div class="muted">'+(q.event_date?nice(q.event_date)+' · ':'')+ago(q.created_at)+'</div></div><select data-qs style="width:auto">'+['new','talking','booked','done','not a fit'].map(function(s){return'<option'+(q.status===s?' selected':'')+'>'+s+'</option>'}).join('')+'</select></div>'+
+      '<dl class="facts" style="margin-top:10px">'+[['Name',q.name],['Venue',q.venue],['Guests',q.guests],['Hours',q.hours],['Package',q.package],['Who pays',q.pay_mode],['Details',q.details],['Email',q.email]].filter(function(r){return r[1]}).map(function(r){return'<dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd>'}).join('')+'</dl>'+
+      '<div class="row" style="margin-top:10px"><a class="btn red sm" href="'+sms(q.phone,'Hi '+q.name.split(' ')[0]+', it\'s Selena from Selena Maria Tattoos! Thanks for reaching out about your '+(q.kind==='wedding'?'wedding':'event')+'. ')+'">Text '+esc(q.phone_fmt)+'</a><a class="btn ghost sm" href="tel:+1'+q.phone+'">Call</a><button class="btn danger sm" data-qdel>Delete</button></div>'+
+      '<textarea data-qn placeholder="Private notes" style="margin-top:10px">'+esc(q.notes)+'</textarea></div>';
+    }).join(''):'<div class="empty">No wedding or event inquiries yet.</div>';
+  });
+}
+$('eList').addEventListener('change',function(e){var p=e.target.closest('[data-q]');if(!p)return;var id=p.getAttribute('data-q');if(e.target.hasAttribute('data-qs'))api('PATCH','/api/admin/inquiries/'+id,{status:e.target.value}).then(function(){toast('Updated')});if(e.target.hasAttribute('data-qn'))api('PATCH','/api/admin/inquiries/'+id,{notes:e.target.value}).then(function(){toast('Notes saved')})});
+$('eList').addEventListener('click',function(e){if(!e.target.hasAttribute('data-qdel'))return;var id=e.target.closest('[data-q]').getAttribute('data-q');if(confirm('Delete this inquiry?'))api('DELETE','/api/admin/inquiries/'+id).then(loadEvents)});
+
+// ---------- gallery ----------
+$('gChips').addEventListener('click',function(e){var b=e.target.closest('button[data-k]');if(!b)return;GKIND=b.getAttribute('data-k');[].forEach.call($('gChips').children,function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});$('upTitle').textContent=GKIND==='flash'?'Add flash':'Add to portfolio';$('upPriceWrap').hidden=GKIND!=='flash';loadGallery()});
+function loadGallery(){
+  api('GET','/api/admin/gallery').then(function(j){
+    var items=j.items.filter(function(g){return g.kind===GKIND});var o=owner();
+    $('gList').innerHTML=items.length?items.map(function(g){return'<div class="gi" data-g="'+g.id+'"><img src="/media/'+esc(g.file)+'" alt="" loading="lazy"><div class="b">'+(o?'<input type="text" data-gt value="'+esc(g.title)+'" placeholder="Title">'+(g.kind==='flash'?'<input type="text" data-gp value="'+esc(g.price)+'" placeholder="Price"><label class="row" style="gap:8px"><input type="checkbox" data-ga'+(g.available?' checked':'')+' style="width:20px;height:20px"> Still available</label>':'')+'<div class="row"><button data-gm="up" aria-label="Move earlier">↑</button><button data-gm="down" aria-label="Move later">↓</button><button data-gd style="color:#ff8b8b">Delete</button></div>':'<div>'+esc(g.title)+'</div>')+'</div></div>'}).join(''):'<div class="empty">Nothing here yet. Upload photos above.</div>';
+  });
+}
+$('upGo').onclick=function(){
+  var files=$('upFiles').files;if(!files.length)return toast('Pick some photos first',1);
+  var fd=new FormData();fd.append('kind',GKIND);fd.append('title',$('upName').value);fd.append('price',$('upPrice').value);[].forEach.call(files,function(f){fd.append('photos',f)});
+  $('upGo').disabled=true;$('upGo').textContent='Uploading…';
+  api('POST','/api/admin/gallery',fd).then(function(j){toast(j.added+' added to the website');$('upFiles').value='';$('upName').value='';$('upPrice').value='';loadGallery()}).catch(function(e){toast(e.message,1)}).finally(function(){$('upGo').disabled=false;$('upGo').textContent='Upload'});
+};
+$('gList').addEventListener('change',function(e){var c=e.target.closest('[data-g]');if(!c)return;var id=c.getAttribute('data-g'),b={};if(e.target.hasAttribute('data-gt'))b.title=e.target.value;if(e.target.hasAttribute('data-gp'))b.price=e.target.value;if(e.target.hasAttribute('data-ga'))b.available=e.target.checked;api('PATCH','/api/admin/gallery/'+id,b).then(function(){toast('Saved')})});
+$('gList').addEventListener('click',function(e){var c=e.target.closest('[data-g]');if(!c)return;var id=c.getAttribute('data-g');if(e.target.hasAttribute('data-gm'))api('PATCH','/api/admin/gallery/'+id,{move:e.target.getAttribute('data-gm')}).then(loadGallery);if(e.target.hasAttribute('data-gd')&&confirm('Delete this photo from the website?'))api('DELETE','/api/admin/gallery/'+id).then(loadGallery)});
+
+// ---------- schedule ----------
+var DAYS=[['mon','Mon'],['tue','Tue'],['wed','Wed'],['thu','Thu'],['fri','Fri'],['sat','Sat'],['sun','Sun']];
+function loadSchedule(){
+  api('GET','/api/admin/projects?view=upcoming').then(function(j){$('upList').innerHTML=j.projects.length?j.projects.map(card).join(''):'<div class="empty">Nothing booked yet.</div>'});
+  api('GET','/api/admin/schedule').then(function(j){
+    var o=owner();
+    $('hoursRows').innerHTML=DAYS.map(function(d){var v=j.hours[d[0]];return'<div class="hours-row"><b>'+d[1]+'</b><label class="row" style="gap:6px"><input type="checkbox" data-open="'+d[0]+'"'+(v?' checked':'')+(o?'':' disabled')+' style="width:22px;height:22px"> Open</label><input type="time" data-from="'+d[0]+'" value="'+(v?v[0]:'11:00')+'"'+(o?'':' disabled')+'><input type="time" data-to="'+d[0]+'" value="'+(v?(v[1]==='24:00'?'23:59':v[1]):'17:00')+'"'+(o?'':' disabled')+'></div>'}).join('');
+    $('dList').innerHTML=j.days.length?j.days.map(function(d){return'<tr><td>'+nice(d.date)+'</td><td>'+(d.closed?'<b>Closed</b>':'Away: '+esc(d.location))+(d.note?' · '+esc(d.note):'')+'</td><td>'+(o?'<button class="btn ghost sm" data-ddel="'+d.date+'">Remove</button>':'')+'</td></tr>'}).join(''):'<tr><td colspan="3" class="muted">No days blocked.</td></tr>';
+  });
+}
+$('saveHours').onclick=function(){var b={};DAYS.forEach(function(d){var k=d[0];if(document.querySelector('[data-open='+k+']').checked){var to=document.querySelector('[data-to='+k+']').value;b[k]=[document.querySelector('[data-from='+k+']').value,to==='23:59'?'24:00':to]}else b[k]=null});api('PUT','/api/admin/schedule/hours',b).then(function(){toast('Hours saved')}).catch(function(e){toast(e.message,1)})};
+$('dType').onchange=function(){$('dLocWrap').hidden=this.value!=='away'};
+$('dSave').onclick=function(){api('PUT','/api/admin/schedule/days',{date:$('dFrom').value,until:$('dTo').value,closed:$('dType').value==='closed',location:$('dLoc').value,note:$('dNote').value}).then(function(j){toast(j.count+' day'+(j.count>1?'s':'')+' saved');['dFrom','dTo','dLoc','dNote'].forEach(function(i){$(i).value=''});loadSchedule()}).catch(function(e){toast(e.message,1)})};
+$('dList').addEventListener('click',function(e){var d=e.target.getAttribute('data-ddel');if(d)api('DELETE','/api/admin/schedule/days/'+d).then(loadSchedule)});
+
+// ---------- expos ----------
+var EXPOS=[];
+function loadExpos(){api('GET','/api/admin/expos').then(function(j){EXPOS=j.expos;$('exList').innerHTML=EXPOS.length?EXPOS.map(function(e){return'<tr><td><b>'+esc(e.name)+'</b><div class="muted">'+esc(e.city)+'</div></td><td>'+nice(e.start_date)+(e.end_date&&e.end_date!==e.start_date?' – '+nice(e.end_date):'')+'</td><td class="row"><button class="btn ghost sm" data-exe="'+e.id+'">Edit</button><button class="btn danger sm" data-exd="'+e.id+'">Delete</button></td></tr>'}).join(''):'<tr><td colspan="3" class="muted">No expos yet. Add your next one above and it shows on the site with a countdown.</td></tr>'})}
+function exFill(e){e=e||{};$('exId').value=e.id||'';$('exName').value=e.name||'';$('exCity').value=e.city||'';$('exStart').value=e.start_date||'';$('exEnd').value=e.end_date||'';$('exLink').value=e.link||'';$('exNote').value=e.note||'';$('exTitle').textContent=e.id?'Edit expo':'Add an expo'}
+$('exClear').onclick=function(){exFill()};
+$('exSave').onclick=function(){api('POST','/api/admin/expos',{id:$('exId').value,name:$('exName').value,city:$('exCity').value,start_date:$('exStart').value,end_date:$('exEnd').value,link:$('exLink').value,note:$('exNote').value}).then(function(){toast('Expo saved');exFill();loadExpos()}).catch(function(e){toast(e.message,1)})};
+$('exList').addEventListener('click',function(e){var id=e.target.getAttribute('data-exe');if(id){exFill(EXPOS.filter(function(x){return x.id==id})[0]);scrollTo(0,0)}id=e.target.getAttribute('data-exd');if(id&&confirm('Delete this expo?'))api('DELETE','/api/admin/expos/'+id).then(loadExpos)});
+
+// ---------- prices ----------
+function loadPrices(){
+  api('GET','/api/admin/services').then(function(j){
+    SERVICES=j.services;
+    $('svcRows').innerHTML=j.services.map(svcRow).join('');
+    $('pkgRows').innerHTML=j.packages.map(pkgRow).join('');
+  });
+}
+function svcRow(s){s=s||{category:'small',price:'',minutes:60,bookable:1};return'<tr data-s="'+(s.id||'')+'"><td><input type="text" data-f="name" value="'+esc(s.name||'')+'" style="min-width:170px"></td><td><select data-f="category"><option value="small"'+(s.category==='small'?' selected':'')+'>Small</option><option value="big"'+(s.category==='big'?' selected':'')+'>Bigger</option><option value="special"'+(s.category==='special'?' selected':'')+'>Other</option></select></td><td><input type="text" data-f="price" value="'+esc(s.price)+'" style="width:110px"></td><td><input type="number" data-f="minutes" value="'+s.minutes+'" style="width:90px" step="15"></td><td><input type="text" data-f="blurb" value="'+esc(s.blurb||'')+'" style="min-width:220px"></td><td><input type="checkbox" data-f="bookable"'+(s.bookable?' checked':'')+' style="width:22px;height:22px"></td><td class="row" style="flex-wrap:nowrap"><button class="btn red sm" data-ssave>Save</button>'+(s.id?'<button class="btn danger sm" data-sdel>×</button>':'')+'</td></tr>'}
+function pkgRow(p){p=p||{kind:'wedding'};return'<tr data-pk="'+(p.id||'')+'"><td><select data-f="kind"><option value="wedding"'+(p.kind==='wedding'?' selected':'')+'>Wedding</option><option value="business"'+(p.kind==='business'?' selected':'')+'>Business</option></select></td><td><input type="text" data-f="name" value="'+esc(p.name||'')+'"></td><td><input type="text" data-f="price" value="'+esc(p.price||'')+'" style="width:150px"></td><td><input type="text" data-f="detail" value="'+esc(p.detail||'')+'" style="min-width:220px"></td><td class="row" style="flex-wrap:nowrap"><button class="btn red sm" data-psave>Save</button>'+(p.id?'<button class="btn danger sm" data-pdel>×</button>':'')+'</td></tr>'}
+function rowData(tr){var b={};[].forEach.call(tr.querySelectorAll('[data-f]'),function(i){b[i.getAttribute('data-f')]=i.type==='checkbox'?i.checked:i.value});return b}
+$('svcAdd').onclick=function(){$('svcRows').insertAdjacentHTML('beforeend',svcRow())};
+$('pkgAdd').onclick=function(){$('pkgRows').insertAdjacentHTML('beforeend',pkgRow())};
+$('svcRows').addEventListener('click',function(e){var tr=e.target.closest('tr');if(e.target.hasAttribute('data-ssave')){var b=rowData(tr);b.id=tr.getAttribute('data-s');api('POST','/api/admin/services',b).then(function(){toast('Saved');loadPrices()}).catch(function(x){toast(x.message,1)})}if(e.target.hasAttribute('data-sdel')&&confirm('Delete this service?'))api('DELETE','/api/admin/services/'+tr.getAttribute('data-s')).then(loadPrices)});
+$('pkgRows').addEventListener('click',function(e){var tr=e.target.closest('tr');if(e.target.hasAttribute('data-psave')){var b=rowData(tr);b.id=tr.getAttribute('data-pk');api('POST','/api/admin/packages',b).then(function(){toast('Saved');loadPrices()}).catch(function(x){toast(x.message,1)})}if(e.target.hasAttribute('data-pdel')&&confirm('Delete this package?'))api('DELETE','/api/admin/packages/'+tr.getAttribute('data-pk')).then(loadPrices)});
+
+// ---------- settings ----------
+function loadSettings(){
+  api('GET','/api/admin/settings').then(function(j){
+    var s=j.settings,c=j.calendar;
+    $('statusPanel').innerHTML='<h3 style="margin-top:0">Connections</h3>'+
+      '<p><b>Google Calendar:</b> <span class="'+(c.ok?'ok':'bad')+'">'+esc(c.message)+'</span>'+(c.serviceEmail&&!c.ok?'<br><span class="muted">Share your Google Calendar with <b>'+esc(c.serviceEmail)+'</b> and pick "Make changes to events".</span>':'')+'</p>'+
+      '<p><b>Email alerts:</b> '+(j.email.ready?'<span class="ok">On, going to '+esc(j.email.to)+'</span> <button class="btn ghost sm" id="testMail">Send a test</button>':'<span class="bad">Not set up yet</span>')+'</p>'+
+      '<p><b>Second login ('+esc(s.staff_label)+'):</b> '+(j.staff_login?'<span class="ok">On</span>':'<span class="bad">Off</span>')+'</p>';
+    var tm=$('testMail');if(tm)tm.onclick=function(){api('POST','/api/admin/email/test').then(function(){toast('Test email sent')}).catch(function(e){toast(e.message,1)})};
+    $('sOpen').checked=s.booking_open==='1';$('sLead').value=s.lead_days;$('sMax').value=s.max_days;$('sStep').value=s.slot_step;$('sClosed').value=s.closed_message;$('sAnn').value=s.announcement;$('sName').value=s.studio_name;$('sAddr').value=s.studio_address;$('sStaff').value=s.staff_label;$('sConfirm').value=s.confirm_text;$('sAfter').value=s.aftercare_text;$('sFollow').value=s.followup_text;
+  });
+}
+$('sSave').onclick=function(){api('PUT','/api/admin/settings',{booking_open:$('sOpen').checked,lead_days:$('sLead').value,max_days:$('sMax').value,slot_step:$('sStep').value,closed_message:$('sClosed').value,announcement:$('sAnn').value,studio_name:$('sName').value,studio_address:$('sAddr').value,staff_label:$('sStaff').value,confirm_text:$('sConfirm').value,aftercare_text:$('sAfter').value,followup_text:$('sFollow').value}).then(function(){toast('Settings saved');loadSettings()}).catch(function(e){toast(e.message,1)})};
+})();
+</script>
+</body>
+</html>

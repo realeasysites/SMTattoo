@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{{>head}}
+</head>
+<body>
+{{>header}}
+<main>
+<section class="page-head">
+  <div class="shell">
+    <span class="label">Portfolio &amp; flash</span>
+    <h1>The <em>work.</em></h1>
+    <p>Healed and fresh pieces from the studio, plus flash that's ready to go. See something you love? Tap "Book this" and it's attached to your request.</p>
+    <div class="hero-btns"><a class="btn btn-red" href="/book">Request a custom piece</a><a class="btn btn-line" href="#flash">Jump to flash</a></div>
+  </div>
+</section>
+
+<section class="section" id="portfolio">
+  <div class="shell">
+    <div class="section-head">
+      <h2>Selected <em>works</em></h2>
+      <p>Tap any photo to see it bigger. More on <a href="https://www.instagram.com/selenamariatattoos" target="_blank" rel="noopener" style="color:var(--gold)">Instagram</a>.</p>
+    </div>
+    {{work_grid}}
+  </div>
+</section>
+
+<section class="section" id="flash">
+  <div class="shell">
+    <div class="section-head">
+      <h2>Flash, <em>ready to go</em></h2>
+      <p>Pre-drawn designs at a set price. Once a one-of-a-kind piece is claimed, it's gone.</p>
+    </div>
+    {{flash_grid}}
+  </div>
+</section>
+</main>
+{{>footer}}
+</body>
+</html>

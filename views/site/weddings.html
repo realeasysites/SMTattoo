@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{{>head}}
+</head>
+<body>
+{{>header}}
+<main>
+<section class="page-head">
+  <div class="shell">
+    <span class="label">The wedding tattoo experience</span>
+    <h1>Ink the <em>vows.</em></h1>
+    <p>A tattoo artist at your wedding, with flash designed for your day. Guests leave with something they'll keep forever, and the two of you get a story nobody else has.</p>
+    <div class="hero-btns"><a class="btn btn-red" href="#inquire">Check my date</a><a class="btn btn-line" href="#packages">See packages</a></div>
+  </div>
+</section>
+
+<section class="section" id="packages">
+  <div class="shell">
+    <div class="section-head">
+      <h2>Flat-rate <em>packages</em></h2>
+      <p>Paid by the couple, so your guests just pick a design and sit down.</p>
+    </div>
+    <div class="packs">{{wedding_packages}}</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    <div class="section-head"><h2>How it <em>works</em></h2></div>
+    <ul class="ticks">
+      <li>A flash sheet of designs made for your wedding, approved by you and pre-sized ahead of time.</li>
+      <li>I tattoo as many eligible guests as safely possible in your booked hours. Good work takes the time it takes, so there's no set guest count.</li>
+      <li>One tattoo per guest. Guests must be 18+ with a valid photo ID.</li>
+      <li>We start with a consultation to plan your flash, timing and setup at the venue.</li>
+      <li>A signed contract and booking retainer hold your date.</li>
+      <li>Weddings only, at your venue. I don't do home parties.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    <div class="gift">
+      <div class="seal">For<br>the<br>couple</div>
+      <div>
+        <span class="label">Newlywed thank-you</span>
+        <h3 style="margin-top:10px">A gift from me to you</h3>
+        <ul>
+          <li>Your wedding flash sheet, framed</li>
+          <li>A complimentary newlywed tattoo credit</li>
+          <li>Anniversary appointment perks</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="order" id="inquire">
+  <div class="shell">
+    <form class="ticket inquiry" data-kind="wedding" novalidate>
+      <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="tk-main">
+        <div class="tk-head">
+          <h2>Wedding <em>inquiry</em></h2>
+          <p class="tk-meta"><span>Selena Maria Tattoos</span><span>Rochester area &amp; beyond</span></p>
+        </div>
+        <div class="inq-body">
+          <fieldset class="tk-block">
+            <legend><i>I.</i>The day</legend>
+            <div class="tk-grid">
+              <label class="cell">Wedding date<input name="event_date" type="date"></label>
+              <label class="cell">Estimated guests<input name="guests" inputmode="numeric" maxlength="30" placeholder="About 120"></label>
+              <label class="cell wide">Venue name &amp; town<input name="venue" maxlength="200" placeholder="Venue, Rochester NY"></label>
+              <label class="cell wide">Package<select name="package"><option value="">Not sure yet</option>{{wedding_options}}</select></label>
+            </div>
+            <label class="cell notes">Anything else? Timing, theme, ideas for the flash
+              <textarea name="details" maxlength="2000"></textarea>
+            </label>
+          </fieldset>
+          <fieldset class="tk-block">
+            <legend><i>II.</i>You</legend>
+            <div class="tk-grid">
+              <label class="cell">Your name *<input name="name" required autocomplete="name" maxlength="80"></label>
+              <label class="cell">Mobile number *<input name="phone" type="tel" required autocomplete="tel" inputmode="tel"></label>
+              <label class="cell wide">Email (optional)<input name="email" type="email" autocomplete="email" maxlength="120"></label>
+            </div>
+          </fieldset>
+          <div class="tk-foot">
+            <button class="btn btn-red btn-big" type="submit">Send my inquiry</button>
+            <p class="form-msg" role="alert"></p>
+          </div>
+        </div>
+        <div class="done" hidden tabindex="-1">
+          <h3>Congratulations!</h3>
+          <p>I got your inquiry and I'll text you to talk dates and details.</p>
+        </div>
+      </div>
+      <aside class="tk-stub">
+        <p class="stub-label">Rather just text?</p>
+        <a class="stub-phone" href="sms:+15858772984">(585) 877-2984</a>
+        <p>Send your date and venue and I'll check my calendar.</p>
+        <p class="stub-deal"><b>Popular dates go first.</b> A signed contract and retainer hold your day.</p>
+      </aside>
+    </form>
+  </div>
+</section>
+</main>
+{{>footer}}
+<script src="/js/inquiry.js?v={{v}}" defer></script>
+</body>
+</html>

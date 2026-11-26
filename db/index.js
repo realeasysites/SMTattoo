@@ -1,0 +1,191 @@
+// SQLite for Selena Maria Tattoos: booking requests (tattoo projects), event inquiries,
+// gallery (portfolio + flash), expos, schedule (hours, blocked days, location days),
+// services and packages. Everything she might want to change lives here, not in the code.
+const path = require('path');
+const fs = require('fs');
+const Database = require('better-sqlite3');
+
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
+fs.mkdirSync(path.join(DATA_DIR, 'uploads', 'gallery'), { recursive: true });
+fs.mkdirSync(path.join(DATA_DIR, 'uploads', 'refs'), { recursive: true });
+
+const db = new Database(path.join(DATA_DIR, 'smtattoo.db'));
+db.pragma('journal_mode = WAL');
+db.pragma('foreign_keys = ON');
+
+db.exec(`
+CREATE TABLE IF NOT EXISTS services (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  category TEXT NOT NULL DEFAULT 'small',     -- small | big | special
+  price TEXT NOT NULL DEFAULT 'Quoted',       -- shown as written, e.g. "$150+"
+  minutes INTEGER NOT NULL DEFAULT 60,        -- how long to hold on the calendar
+  blurb TEXT NOT NULL DEFAULT '',
+  bookable INTEGER NOT NULL DEFAULT 1,
+  sort INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS packages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind TEXT NOT NULL,                         -- wedding | business
+  name TEXT NOT NULL,
+  price TEXT NOT NULL,
+  detail TEXT NOT NULL DEFAULT '',
+  sort INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS projects (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  code TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  source TEXT NOT NULL DEFAULT 'web',         -- web | staff
+  first_name TEXT NOT NULL,
+  last_name TEXT NOT NULL DEFAULT '',
+  phone TEXT,
+  email TEXT,
+  service_id INTEGER,
+  service_name TEXT,
+  minutes INTEGER NOT NULL DEFAULT 60,
+  flash_id INTEGER,
+  placement TEXT,
+  size TEXT,
+  color TEXT,
+  idea TEXT,
+  pref_date TEXT,                             -- YYYY-MM-DD the client picked
+  pref_time TEXT,                             -- HH:MM the client picked
+  alt_times TEXT,                             -- free text: other times that work
+  appt_start TEXT,                            -- confirmed local start YYYY-MM-DDTHH:MM
+  location TEXT,
+  gcal_event_id TEXT,
+  stage TEXT NOT NULL DEFAULT 'requested',    -- requested | design | approved | scheduled | completed | healing | done | denied | cancelled
+  completed_at TEXT,
+  followed_up_at TEXT,
+  notes TEXT NOT NULL DEFAULT ''              -- private studio notes
+);
+CREATE INDEX IF NOT EXISTS idx_projects_stage ON projects(stage);
+CREATE TABLE IF NOT EXISTS project_files (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL DEFAULT 'ref',           -- ref (from client) | progress | done
+  file TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS inquiries (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  kind TEXT NOT NULL,                         -- wedding | business
+  name TEXT NOT NULL,
+  business TEXT,
+  phone TEXT NOT NULL,
+  email TEXT,
+  event_date TEXT,
+  venue TEXT,
+  hours TEXT,
+  guests TEXT,
+  pay_mode TEXT,                              -- business: guest-paid | host-paid | not sure
+  package TEXT,
+  details TEXT,
+  status TEXT NOT NULL DEFAULT 'new',         -- new | talking | booked | done | not a fit
+  notes TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS gallery (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind TEXT NOT NULL DEFAULT 'work',          -- work | flash
+  file TEXT NOT NULL,
+  w INTEGER, h INTEGER,
+  title TEXT NOT NULL DEFAULT '',
+  price TEXT NOT NULL DEFAULT '',             -- flash only
+  available INTEGER NOT NULL DEFAULT 1,       -- flash: still up for grabs
+  sort INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS expos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  city TEXT NOT NULL DEFAULT '',
+  start_date TEXT NOT NULL,
+  end_date TEXT,
+  link TEXT NOT NULL DEFAULT '',
+  note TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS days (
+  date TEXT PRIMARY KEY,                      -- YYYY-MM-DD
+  closed INTEGER NOT NULL DEFAULT 0,          -- 1 = no bookings that day
+  location TEXT NOT NULL DEFAULT '',          -- '' = the studio
+  note TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT);
+`);
+
+// ---------- settings ----------
+const DEFAULT_HOURS = { sun: null, mon: ['11:00', '15:00'], tue: ['11:00', '15:00'], wed: ['11:00', '24:00'], thu: ['11:00', '24:00'], fri: ['11:00', '24:00'], sat: ['11:00', '24:00'] };
+const DEFAULTS = {
+  hours: JSON.stringify(DEFAULT_HOURS),
+  studio_name: 'The studio',
+  studio_address: '1081 Long Pond Rd, Suite 209, Greece, NY 14626',
+  booking_open: '1',
+  closed_message: 'Books are closed for a bit. Text me and I\'ll let you know when they open.',
+  announcement: '',
+  lead_days: '2',            // earliest bookable day = today + this
+  max_days: '90',            // how far out clients can pick
+  slot_step: '60',
+  confirm_text: 'Hi {first}! You\'re booked with Selena Maria Tattoos on {when} at {where}. Cash only, $100 shop minimum. Cancellations within 24 hrs or no-shows are charged 35%. Reply here with any questions. - Selena',
+  aftercare_text: 'Thank you for getting tattooed with me! Aftercare: leave the wrap on for the time we talked about, wash gently with unscented soap and lukewarm water, pat dry, and use a thin layer of unscented lotion 2-3x a day. No soaking, pools or sun for 2 weeks, and don\'t pick or scratch. Questions? Text me. - Selena',
+  followup_text: 'Hi {first}! It\'s been about 4 weeks since your tattoo. How\'s it healing? I\'d love a photo of it healed. And whenever you\'re ready for the next one, you can book at {site}/book - Selena',
+  staff_label: 'Studio manager'
+};
+function getSettings() {
+  const out = { ...DEFAULTS };
+  for (const r of db.prepare('SELECT key, value FROM settings').all()) out[r.key] = r.value;
+  return out;
+}
+function setSetting(key, value) {
+  db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run(key, String(value));
+}
+function getHours() {
+  try { return { ...DEFAULT_HOURS, ...JSON.parse(getSettings().hours) }; } catch (e) { return DEFAULT_HOURS; }
+}
+
+// ---------- first-run content (from her GlossGenius menu + her own proposal) ----------
+if (!db.prepare('SELECT COUNT(*) n FROM services').get().n) {
+  const s = db.prepare('INSERT INTO services (name, category, price, minutes, blurb, bookable, sort) VALUES (?,?,?,?,?,?,?)');
+  const rows = [
+    ['Fine line tattoo', 'small', '$150+', 60, 'Any fine line piece. Priced by size and detail. Fine lines need good aftercare to heal clean.'],
+    ['Palm sized or smaller, with shading', 'small', '$150+', 75, 'Up to palm size, shaded or colored.'],
+    ['Fingers', 'small', '$100+', 75, 'Sensitive spot. Priced by size and detail.'],
+    ['Filler', 'small', 'Quoted', 60, 'Small fill-ins between pieces: shading, clouds, rays, patterns.'],
+    ['Matching tattoos', 'small', '$150+ each', 120, 'You and one or more people. Tell me how many and the occasion.'],
+    ['Hand tattoo', 'big', 'Quoted', 180, 'Touch-up included within 1 year if it needs one.'],
+    ['Arm (quarter sleeve)', 'big', '$400+', 215, 'About a quarter of the arm: outer or inner bicep, tricep or forearm.'],
+    ['Upper leg (thigh)', 'big', 'Quoted', 255, 'Priced by size and detail.'],
+    ['Lower leg (shin / calf)', 'big', 'Quoted', 195, 'Priced by size and detail.'],
+    ['Whole foot', 'big', 'Quoted', 120, 'The whole top or sides of the foot.'],
+    ['Back', 'big', 'Quoted', 150, 'Priced by size and detail.'],
+    ['Rib cage (whole side)', 'big', 'Quoted', 240, 'Price is for a whole-rib piece.'],
+    ['Sternum', 'big', 'Quoted', 270, 'Sensitive spot. Priced by size and detail.'],
+    ['Neck (whole side)', 'big', 'Quoted', 150, 'Takes steady breathing.'],
+    ['Throat', 'big', 'Quoted', 240, 'Takes steady breathing.'],
+    ['Face tattoo', 'big', '$100+', 100, 'Only if you already have at least a sleeve.'],
+    ['Portrait', 'big', 'Quoted', 300, 'Consult first. Clear reference photos are a must.'],
+    ['TAP OUT (full day)', 'big', '$1,000+', 480, 'Open to close. Tell me the style and black & grey or color.'],
+    ['Cover up', 'special', 'Quoted', 30, 'Consult first so I can see how dark and deep the old one is.'],
+    ['Chit chat consult', 'special', 'Free', 30, 'In person. We brainstorm your design together.'],
+    ['Not sure what to book', 'special', 'Quoted', 120, 'Tell me what you want and I\'ll sort out the rest.']
+  ];
+  db.transaction(() => rows.forEach((r, i) => s.run(r[0], r[1], r[2], r[3], r[4], 1, i)))();
+}
+if (!db.prepare('SELECT COUNT(*) n FROM packages').get().n) {
+  const p = db.prepare('INSERT INTO packages (kind, name, price, detail, sort) VALUES (?,?,?,?,?)');
+  const rows = [
+    ['wedding', '3 hours', '$1,350', 'Great for an intimate wedding or a cocktail hour.'],
+    ['wedding', '4 hours', '$1,800', 'The sweet spot for most receptions.'],
+    ['wedding', '5 hours', '$2,250', 'Room for a bigger crowd.'],
+    ['wedding', '6 hours', '$2,650', 'Tattooing from cocktail hour to last dance.'],
+    ['wedding', 'Larger custom weddings', '$3,000 to $3,500+', 'Bigger guest lists, longer days or more than one artist.'],
+    ['business', 'Community flash pop-up', '$0 to $150 host fee', 'Guests buy their own tattoos. Flash generally starts at $100.'],
+    ['business', 'Private business event', '$500 to $750 event fee', 'You host, guests pay for their own tattoos.'],
+    ['business', 'Corporate / private hosted event', '$1,500 to $3,000+', 'Your business covers the tattoos we agree on.']
+  ];
+  db.transaction(() => rows.forEach((r, i) => p.run(r[0], r[1], r[2], r[3], i)))();
+}
+
+module.exports = { db, DATA_DIR, getSettings, setSetting, getHours, DEFAULT_HOURS };

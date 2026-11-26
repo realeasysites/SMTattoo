@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{{>head}}
+</head>
+<body>
+{{>header}}
+<main>
+<section class="page-head">
+  <div class="shell">
+    <span class="label">Distilleries · Breweries · Businesses · Private parties</span>
+    <h1>Tattoo <em>night.</em></h1>
+    <p>A flash tattoo event brings people in the door and keeps them talking. I bring the setup and the flash. You bring the crowd.</p>
+    <div class="hero-btns"><a class="btn btn-red" href="#inquire">Plan an event</a><a class="btn btn-line" href="#packages">See packages</a></div>
+  </div>
+</section>
+
+<section class="section" id="packages">
+  <div class="shell">
+    <div class="section-head">
+      <h2>Business <em>events</em></h2>
+      <p>Guest-paid or host-paid, whichever fits your crowd. Guest-paid flash generally starts at $100.</p>
+    </div>
+    <div class="packs">{{business_packages}}</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    <div class="section-head"><h2>Good to <em>know</em></h2></div>
+    <ul class="ticks">
+      <li>Custom flash can be designed around your business, brand or the theme of the night.</li>
+      <li>We'll agree on promotion ahead of time, so we both get the word out.</li>
+      <li>A guaranteed event minimum is available for some events.</li>
+      <li>Every guest must be 18+ with a valid photo ID.</li>
+      <li>The space has to be clean, well lit and sanitary. I'll check it with you first.</li>
+      <li>Private tattoo parties: $100 minimum per person, designs picked ahead of time, and a party of at least 5 for me to travel.</li>
+    </ul>
+    <div class="booth-row">
+      <img src="/img/booth-1.webp" alt="Selena Maria Tattoos booth at a tattoo expo with candelabras and red poinsettias" loading="lazy">
+      <img src="/img/booth-3.webp" alt="Selena's full expo setup with the house sign banner" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<section class="order" id="inquire">
+  <div class="shell">
+    <form class="ticket inquiry" data-kind="business" novalidate>
+      <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="tk-main">
+        <div class="tk-head">
+          <h2>Event <em>inquiry</em></h2>
+          <p class="tk-meta"><span>Selena Maria Tattoos</span><span>Business &amp; private events</span></p>
+        </div>
+        <div class="inq-body">
+          <fieldset class="tk-block">
+            <legend><i>I.</i>The event</legend>
+            <div class="tk-grid">
+              <label class="cell wide">Business or group name *<input name="business" maxlength="100"></label>
+              <label class="cell">Event date<input name="event_date" type="date"></label>
+              <label class="cell">How many hours?<input name="hours" maxlength="60" placeholder="4 hours, 6pm to 10pm"></label>
+              <label class="cell">Expected crowd<input name="guests" maxlength="30" placeholder="About 60 people"></label>
+              <label class="cell">Package<select name="package"><option value="">Not sure yet</option>{{business_options}}</select></label>
+              <label class="cell wide">Venue address<input name="venue" maxlength="200"></label>
+            </div>
+            <div class="boxes" role="radiogroup" aria-label="Who pays for the tattoos">
+              <span class="boxes-label">Who pays?</span>
+              <label><input type="radio" name="pay_mode" value="Guests pay" checked><i></i>Guests pay</label>
+              <label><input type="radio" name="pay_mode" value="Host pays"><i></i>We cover it</label>
+              <label><input type="radio" name="pay_mode" value="Not sure"><i></i>Not sure</label>
+            </div>
+            <label class="cell notes">Custom flash ideas, promotion plans, anything else
+              <textarea name="details" maxlength="2000"></textarea>
+            </label>
+          </fieldset>
+          <fieldset class="tk-block">
+            <legend><i>II.</i>You</legend>
+            <div class="tk-grid">
+              <label class="cell">Your name *<input name="name" required autocomplete="name" maxlength="80"></label>
+              <label class="cell">Mobile number *<input name="phone" type="tel" required autocomplete="tel" inputmode="tel"></label>
+              <label class="cell wide">Email (optional)<input name="email" type="email" autocomplete="email" maxlength="120"></label>
+            </div>
+          </fieldset>
+          <div class="tk-foot">
+            <button class="btn btn-red btn-big" type="submit">Send my inquiry</button>
+            <p class="form-msg" role="alert"></p>
+          </div>
+        </div>
+        <div class="done" hidden tabindex="-1">
+          <h3>Let's do it.</h3>
+          <p>I got your inquiry and I'll text you to talk dates, flash and setup.</p>
+        </div>
+      </div>
+      <aside class="tk-stub">
+        <p class="stub-label">Rather just text?</p>
+        <a class="stub-phone" href="sms:+15858772984">(585) 877-2984</a>
+        <p>Send the date, venue and how many people you expect.</p>
+        <p class="stub-deal"><b>Hosting more than once?</b> Ask about perks for repeat host businesses.</p>
+      </aside>
+    </form>
+  </div>
+</section>
+</main>
+{{>footer}}
+<script src="/js/inquiry.js?v={{v}}" defer></script>
+</body>
+</html>

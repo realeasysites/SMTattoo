@@ -1,0 +1,16 @@
+{
+  "name": "selena-maria-tattoos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Selena Maria Tattoos website: booking requests on Google Calendar, portfolio + flash, events and a studio dashboard. Built by Real Easy Sites.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": "20.x" },
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "express": "^4.21.2",
+    "multer": "^2.0.2",
+    "nodemailer": "^6.9.16",
+    "sharp": "^0.33.5"
+  }
+}
