@@ -87,7 +87,7 @@ router.post('/requests', (req, res, next) => {
   const sm = serviceMinutes(d.service_id, d.flash_id);
   if (!sm) return res.status(400).json({ error: 'Pick what you\'re getting.' });
   const service = sm.service;
-  const needsIdea = !flash && !(service && /consult|not sure/i.test(service.name));
+  const needsIdea = !flash && !(service && /consult|not sure|don.?t know/i.test(service.name));
   if (needsIdea && d.idea.length < 5) return res.status(400).json({ error: 'Tell me a little about your idea.' });
   if (!d.placement && !flash && service && service.category !== 'special') return res.status(400).json({ error: 'Where on your body is it going?' });
 

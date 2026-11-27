@@ -169,23 +169,40 @@ if (!db.prepare('SELECT COUNT(*) n FROM services').get().n) {
     ['TAP OUT (full day)', 'big', '$1,000+', 480, 'Open to close. Tell me the style and black & grey or color.'],
     ['Cover up', 'special', 'Quoted', 30, 'Consult first so I can see how dark and deep the old one is.'],
     ['Chit chat consult', 'special', 'Free', 30, 'In person. We brainstorm your design together.'],
-    ['Not sure what to book', 'special', 'Quoted', 120, 'Tell me what you want and I\'ll sort out the rest.']
+    ['I don\'t know what to book', 'special', 'Quoted', 120, 'No problem. Tell me your idea and I\'ll pick the right appointment and price for you.']
   ];
   db.transaction(() => rows.forEach((r, i) => s.run(r[0], r[1], r[2], r[3], r[4], 1, i)))();
 }
+// ---------- upgrades for databases made before a change ----------
+const cols = (t) => db.prepare(`PRAGMA table_info(${t})`).all().map((c) => c.name);
+if (!cols('packages').includes('guests')) db.exec("ALTER TABLE packages ADD COLUMN guests TEXT NOT NULL DEFAULT ''");
+if (!cols('expos').includes('kind')) db.exec("ALTER TABLE expos ADD COLUMN kind TEXT NOT NULL DEFAULT 'expo'"); // expo | event
+db.prepare("UPDATE services SET name = ?, blurb = ? WHERE name = 'Not sure what to book'").run("I don't know what to book", "No problem. Tell me your idea and I'll pick the right appointment and price for you.");
+
 if (!db.prepare('SELECT COUNT(*) n FROM packages').get().n) {
-  const p = db.prepare('INSERT INTO packages (kind, name, price, detail, sort) VALUES (?,?,?,?,?)');
+  const p = db.prepare('INSERT INTO packages (kind, name, price, detail, sort, guests) VALUES (?,?,?,?,?,?)');
   const rows = [
     ['wedding', '3 hours', '$1,350', 'Great for an intimate wedding or a cocktail hour.'],
     ['wedding', '4 hours', '$1,800', 'The sweet spot for most receptions.'],
     ['wedding', '5 hours', '$2,250', 'Room for a bigger crowd.'],
     ['wedding', '6 hours', '$2,650', 'Tattooing from cocktail hour to last dance.'],
     ['wedding', 'Larger custom weddings', '$3,000 to $3,500+', 'Bigger guest lists, longer days or more than one artist.'],
-    ['business', 'Community flash pop-up', '$0 to $150 host fee', 'Guests buy their own tattoos. Flash generally starts at $100.'],
-    ['business', 'Private business event', '$500 to $750 event fee', 'You host, guests pay for their own tattoos.'],
-    ['business', 'Corporate / private hosted event', '$1,500 to $3,000+', 'Your business covers the tattoos we agree on.']
+    ['business', 'Community flash pop-up', '$0 to $150 host fee', 'Guests buy their own tattoos. Flash generally starts at $100.', 'Open to the public · any size crowd'],
+    ['business', 'Private business event', '$500 to $750 event fee', 'You host, guests pay for their own tattoos.', 'About 15 to 75 guests'],
+    ['business', 'Corporate / private hosted event', '$1,500 to $3,000+', 'Your business covers the tattoos we agree on.', 'Covers about 10 to 20 tattoos']
   ];
-  db.transaction(() => rows.forEach((r, i) => p.run(r[0], r[1], r[2], r[3], i)))();
+  db.transaction(() => rows.forEach((r, i) => p.run(r[0], r[1], r[2], r[3], i, r[4] || '')))();
+}
+// Headcount guides for databases seeded before headcounts existed (only fills blanks).
+const fillGuests = db.prepare("UPDATE packages SET guests = ? WHERE kind = 'business' AND name = ? AND guests = ''");
+[['Community flash pop-up', 'Open to the public · any size crowd'], ['Private business event', 'About 15 to 75 guests'], ['Corporate / private hosted event', 'Covers about 10 to 20 tattoos']].forEach(([n, g]) => fillGuests.run(g, n));
+// Repeat-host rewards (from her proposal), editable in the dashboard as "Host reward" packages.
+if (!db.prepare("SELECT COUNT(*) n FROM packages WHERE kind = 'host'").get().n) {
+  const h = db.prepare("INSERT INTO packages (kind, name, price, detail, sort) VALUES ('host', ?, ?, ?, ?)");
+  [['1st event', '$50 tattoo credit', 'After your first completed event.'],
+   ['3rd event', '$75 credit or framed artwork', 'Your pick.'],
+   ['5th event', 'VIP host + $100 credit', 'VIP host status and a special credit.'],
+   ['Every repeat host', 'First pick of dates', 'Priority booking for future event dates.']].forEach((r, i) => h.run(r[0], r[1], r[2], i));
 }
 
 module.exports = { db, DATA_DIR, getSettings, setSetting, getHours, DEFAULT_HOURS };

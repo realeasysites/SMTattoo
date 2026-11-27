@@ -266,12 +266,12 @@ router.delete('/api/admin/gallery/:id', ownerOnly, (req, res) => {
 router.get('/api/admin/expos', (req, res) => res.json({ expos: db.prepare('SELECT * FROM expos ORDER BY start_date DESC').all() }));
 router.post('/api/admin/expos', ownerOnly, (req, res) => {
   const b = req.body || {};
-  const e = { name: clean(b.name, 100), city: clean(b.city, 80), start_date: clean(b.start_date, 10), end_date: clean(b.end_date, 10) || null, link: clean(b.link, 300), note: clean(b.note, 200) };
+  const e = { kind: b.kind === 'event' ? 'event' : 'expo', name: clean(b.name, 100), city: clean(b.city, 80), start_date: clean(b.start_date, 10), end_date: clean(b.end_date, 10) || null, link: clean(b.link, 300), note: clean(b.note, 200) };
   if (!e.name || !isDate(e.start_date)) return res.status(400).json({ error: 'Name and start date, please.' });
   if (e.end_date && !isDate(e.end_date)) e.end_date = null;
   if (e.link && !/^https?:\/\//i.test(e.link)) e.link = 'https://' + e.link;
-  if (b.id) db.prepare('UPDATE expos SET name=@name, city=@city, start_date=@start_date, end_date=@end_date, link=@link, note=@note WHERE id=@id').run({ ...e, id: Number(b.id) });
-  else db.prepare('INSERT INTO expos (name, city, start_date, end_date, link, note) VALUES (@name, @city, @start_date, @end_date, @link, @note)').run(e);
+  if (b.id) db.prepare('UPDATE expos SET kind=@kind, name=@name, city=@city, start_date=@start_date, end_date=@end_date, link=@link, note=@note WHERE id=@id').run({ ...e, id: Number(b.id) });
+  else db.prepare('INSERT INTO expos (kind, name, city, start_date, end_date, link, note) VALUES (@kind, @name, @city, @start_date, @end_date, @link, @note)').run(e);
   res.json({ ok: true });
 });
 router.delete('/api/admin/expos/:id', ownerOnly, (req, res) => { db.prepare('DELETE FROM expos WHERE id = ?').run(Number(req.params.id)); res.json({ ok: true }); });
@@ -323,10 +323,10 @@ router.post('/api/admin/services', ownerOnly, (req, res) => {
 router.delete('/api/admin/services/:id', ownerOnly, (req, res) => { db.prepare('DELETE FROM services WHERE id = ?').run(Number(req.params.id)); res.json({ ok: true }); });
 router.post('/api/admin/packages', ownerOnly, (req, res) => {
   const b = req.body || {};
-  const p = { kind: b.kind === 'business' ? 'business' : 'wedding', name: clean(b.name, 80), price: clean(b.price, 60), detail: clean(b.detail, 300) };
+  const p = { kind: ['business', 'host'].includes(b.kind) ? b.kind : 'wedding', name: clean(b.name, 80), price: clean(b.price, 60), detail: clean(b.detail, 300), guests: clean(b.guests, 80) };
   if (!p.name || !p.price) return res.status(400).json({ error: 'Name and price, please.' });
-  if (b.id) db.prepare('UPDATE packages SET kind=@kind, name=@name, price=@price, detail=@detail WHERE id=@id').run({ ...p, id: Number(b.id) });
-  else db.prepare('INSERT INTO packages (kind, name, price, detail, sort) VALUES (@kind, @name, @price, @detail, (SELECT COALESCE(MAX(sort),0)+1 FROM packages))').run(p);
+  if (b.id) db.prepare('UPDATE packages SET kind=@kind, name=@name, price=@price, detail=@detail, guests=@guests WHERE id=@id').run({ ...p, id: Number(b.id) });
+  else db.prepare('INSERT INTO packages (kind, name, price, detail, guests, sort) VALUES (@kind, @name, @price, @detail, @guests, (SELECT COALESCE(MAX(sort),0)+1 FROM packages))').run(p);
   res.json({ ok: true });
 });
 router.delete('/api/admin/packages/:id', ownerOnly, (req, res) => { db.prepare('DELETE FROM packages WHERE id = ?').run(Number(req.params.id)); res.json({ ok: true }); });

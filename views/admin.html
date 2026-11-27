@@ -106,7 +106,7 @@ th{font-size:13px;color:var(--gray);text-transform:uppercase;letter-spacing:.05e
   <button data-tab="events" data-owner>Event inquiries</button>
   <button data-tab="gallery">Portfolio &amp; flash</button>
   <button data-tab="schedule">Schedule</button>
-  <button data-tab="expos" data-owner>Expos</button>
+  <button data-tab="expos" data-owner>Expos &amp; events</button>
   <button data-tab="prices" data-owner>Prices &amp; packages</button>
   <button data-tab="settings" data-owner>Settings</button>
 </nav>
@@ -200,11 +200,13 @@ th{font-size:13px;color:var(--gray);text-transform:uppercase;letter-spacing:.05e
 
   <!-- EXPOS -->
   <section data-view="expos" hidden>
-    <h2>Expos &amp; appearances</h2>
+    <h2>Expos &amp; events</h2>
+    <p class="muted">Each one gets a live countdown. Expos show on the Expos page, pop-ups and events on the Events page, and the next ones of each show at the bottom of the homepage.</p>
     <div class="panel">
-      <h3 style="margin-top:0" id="exTitle">Add an expo</h3>
+      <h3 style="margin-top:0" id="exTitle">Add a date</h3>
       <input type="hidden" id="exId">
       <div class="grid2">
+        <label class="f">What is it?<select id="exKind"><option value="expo">Tattoo expo / convention</option><option value="event">Pop-up, flash day, guest spot or event</option></select></label>
         <label class="f">Name<input type="text" id="exName" placeholder="Rochester Tattoo Expo"></label>
         <label class="f">City<input type="text" id="exCity" placeholder="Rochester, NY"></label>
         <label class="f">Starts<input type="date" id="exStart"></label>
@@ -212,9 +214,9 @@ th{font-size:13px;color:var(--gray);text-transform:uppercase;letter-spacing:.05e
         <label class="f">Link (optional)<input type="url" id="exLink"></label>
         <label class="f">Note (optional)<input type="text" id="exNote" placeholder="Booth 14 · walk-ins welcome"></label>
       </div>
-      <div class="row" style="margin-top:12px"><button class="btn red" id="exSave">Save expo</button><button class="btn ghost" id="exClear">Clear</button></div>
+      <div class="row" style="margin-top:12px"><button class="btn red" id="exSave">Save</button><button class="btn ghost" id="exClear">Clear</button></div>
     </div>
-    <table><thead><tr><th>Expo</th><th>When</th><th></th></tr></thead><tbody id="exList"></tbody></table>
+    <table><thead><tr><th>Name</th><th>Type</th><th>When</th><th></th></tr></thead><tbody id="exList"></tbody></table>
   </section>
 
   <!-- PRICES -->
@@ -227,8 +229,9 @@ th{font-size:13px;color:var(--gray);text-transform:uppercase;letter-spacing:.05e
       <button class="btn ghost sm" id="svcAdd" style="margin-top:10px">+ Add a service</button>
     </div>
     <div class="panel">
-      <h3 style="margin-top:0">Wedding &amp; business packages</h3>
-      <div style="overflow-x:auto"><table><thead><tr><th>Type</th><th>Name</th><th>Price</th><th>Details</th><th></th></tr></thead><tbody id="pkgRows"></tbody></table></div>
+      <h3 style="margin-top:0">Wedding &amp; business packages, host rewards</h3>
+      <p class="muted">"Best for" is the headcount guide shown on the package so people can tell which one fits them.</p>
+      <div style="overflow-x:auto"><table><thead><tr><th>Type</th><th>Name</th><th>Price</th><th>Best for</th><th>Details</th><th></th></tr></thead><tbody id="pkgRows"></tbody></table></div>
       <button class="btn ghost sm" id="pkgAdd" style="margin-top:10px">+ Add a package</button>
     </div>
   </section>
@@ -465,10 +468,10 @@ $('dList').addEventListener('click',function(e){var d=e.target.getAttribute('dat
 
 // ---------- expos ----------
 var EXPOS=[];
-function loadExpos(){api('GET','/api/admin/expos').then(function(j){EXPOS=j.expos;$('exList').innerHTML=EXPOS.length?EXPOS.map(function(e){return'<tr><td><b>'+esc(e.name)+'</b><div class="muted">'+esc(e.city)+'</div></td><td>'+nice(e.start_date)+(e.end_date&&e.end_date!==e.start_date?' – '+nice(e.end_date):'')+'</td><td class="row"><button class="btn ghost sm" data-exe="'+e.id+'">Edit</button><button class="btn danger sm" data-exd="'+e.id+'">Delete</button></td></tr>'}).join(''):'<tr><td colspan="3" class="muted">No expos yet. Add your next one above and it shows on the site with a countdown.</td></tr>'})}
-function exFill(e){e=e||{};$('exId').value=e.id||'';$('exName').value=e.name||'';$('exCity').value=e.city||'';$('exStart').value=e.start_date||'';$('exEnd').value=e.end_date||'';$('exLink').value=e.link||'';$('exNote').value=e.note||'';$('exTitle').textContent=e.id?'Edit expo':'Add an expo'}
+function loadExpos(){api('GET','/api/admin/expos').then(function(j){EXPOS=j.expos;$('exList').innerHTML=EXPOS.length?EXPOS.map(function(e){return'<tr><td><b>'+esc(e.name)+'</b><div class="muted">'+esc(e.city)+'</div></td><td>'+(e.kind==='event'?'Pop-up / event':'Expo')+'</td><td>'+nice(e.start_date)+(e.end_date&&e.end_date!==e.start_date?' – '+nice(e.end_date):'')+'</td><td class="row"><button class="btn ghost sm" data-exe="'+e.id+'">Edit</button><button class="btn danger sm" data-exd="'+e.id+'">Delete</button></td></tr>'}).join(''):'<tr><td colspan="4" class="muted">Nothing yet. Add your next expo or pop-up above and it shows on the site with a countdown.</td></tr>'})}
+function exFill(e){e=e||{};$('exId').value=e.id||'';$('exKind').value=e.kind||'expo';$('exName').value=e.name||'';$('exCity').value=e.city||'';$('exStart').value=e.start_date||'';$('exEnd').value=e.end_date||'';$('exLink').value=e.link||'';$('exNote').value=e.note||'';$('exTitle').textContent=e.id?'Edit':'Add a date'}
 $('exClear').onclick=function(){exFill()};
-$('exSave').onclick=function(){api('POST','/api/admin/expos',{id:$('exId').value,name:$('exName').value,city:$('exCity').value,start_date:$('exStart').value,end_date:$('exEnd').value,link:$('exLink').value,note:$('exNote').value}).then(function(){toast('Expo saved');exFill();loadExpos()}).catch(function(e){toast(e.message,1)})};
+$('exSave').onclick=function(){api('POST','/api/admin/expos',{id:$('exId').value,kind:$('exKind').value,name:$('exName').value,city:$('exCity').value,start_date:$('exStart').value,end_date:$('exEnd').value,link:$('exLink').value,note:$('exNote').value}).then(function(){toast('Saved');exFill();loadExpos()}).catch(function(e){toast(e.message,1)})};
 $('exList').addEventListener('click',function(e){var id=e.target.getAttribute('data-exe');if(id){exFill(EXPOS.filter(function(x){return x.id==id})[0]);scrollTo(0,0)}id=e.target.getAttribute('data-exd');if(id&&confirm('Delete this expo?'))api('DELETE','/api/admin/expos/'+id).then(loadExpos)});
 
 // ---------- prices ----------
@@ -480,7 +483,7 @@ function loadPrices(){
   });
 }
 function svcRow(s){s=s||{category:'small',price:'',minutes:60,bookable:1};return'<tr data-s="'+(s.id||'')+'"><td><input type="text" data-f="name" value="'+esc(s.name||'')+'" style="min-width:170px"></td><td><select data-f="category"><option value="small"'+(s.category==='small'?' selected':'')+'>Small</option><option value="big"'+(s.category==='big'?' selected':'')+'>Bigger</option><option value="special"'+(s.category==='special'?' selected':'')+'>Other</option></select></td><td><input type="text" data-f="price" value="'+esc(s.price)+'" style="width:110px"></td><td><input type="number" data-f="minutes" value="'+s.minutes+'" style="width:90px" step="15"></td><td><input type="text" data-f="blurb" value="'+esc(s.blurb||'')+'" style="min-width:220px"></td><td><input type="checkbox" data-f="bookable"'+(s.bookable?' checked':'')+' style="width:22px;height:22px"></td><td class="row" style="flex-wrap:nowrap"><button class="btn red sm" data-ssave>Save</button>'+(s.id?'<button class="btn danger sm" data-sdel>×</button>':'')+'</td></tr>'}
-function pkgRow(p){p=p||{kind:'wedding'};return'<tr data-pk="'+(p.id||'')+'"><td><select data-f="kind"><option value="wedding"'+(p.kind==='wedding'?' selected':'')+'>Wedding</option><option value="business"'+(p.kind==='business'?' selected':'')+'>Business</option></select></td><td><input type="text" data-f="name" value="'+esc(p.name||'')+'"></td><td><input type="text" data-f="price" value="'+esc(p.price||'')+'" style="width:150px"></td><td><input type="text" data-f="detail" value="'+esc(p.detail||'')+'" style="min-width:220px"></td><td class="row" style="flex-wrap:nowrap"><button class="btn red sm" data-psave>Save</button>'+(p.id?'<button class="btn danger sm" data-pdel>×</button>':'')+'</td></tr>'}
+function pkgRow(p){p=p||{kind:'wedding'};return'<tr data-pk="'+(p.id||'')+'"><td><select data-f="kind"><option value="wedding"'+(p.kind==='wedding'?' selected':'')+'>Wedding</option><option value="business"'+(p.kind==='business'?' selected':'')+'>Business</option><option value="host"'+(p.kind==='host'?' selected':'')+'>Host reward</option></select></td><td><input type="text" data-f="name" value="'+esc(p.name||'')+'"></td><td><input type="text" data-f="price" value="'+esc(p.price||'')+'" style="width:150px"></td><td><input type="text" data-f="guests" value="'+esc(p.guests||'')+'" placeholder="About 15 to 75 guests" style="min-width:170px"></td><td><input type="text" data-f="detail" value="'+esc(p.detail||'')+'" style="min-width:220px"></td><td class="row" style="flex-wrap:nowrap"><button class="btn red sm" data-psave>Save</button>'+(p.id?'<button class="btn danger sm" data-pdel>×</button>':'')+'</td></tr>'}
 function rowData(tr){var b={};[].forEach.call(tr.querySelectorAll('[data-f]'),function(i){b[i.getAttribute('data-f')]=i.type==='checkbox'?i.checked:i.value});return b}
 $('svcAdd').onclick=function(){$('svcRows').insertAdjacentHTML('beforeend',svcRow())};
 $('pkgAdd').onclick=function(){$('pkgRows').insertAdjacentHTML('beforeend',pkgRow())};

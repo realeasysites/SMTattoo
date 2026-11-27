@@ -484,7 +484,7 @@ a.chip:hover{background:var(--bone);color:var(--ink)}
   .section{padding:64px 0}
   .foot{padding-top:56px}
   .credit{margin-left:0}
-  .dock{display:grid;grid-template-columns:1fr 1fr 1.5fr;position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--ink);border-top:1px solid var(--gold2)}
+  .dock{display:grid;grid-template-columns:1fr 1.5fr;position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--ink);border-top:1px solid var(--gold2)}
   .dock a{min-height:64px;display:flex;align-items:center;justify-content:center;color:var(--bone);text-decoration:none;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.12em;text-transform:uppercase}
   .dock a+a{border-left:1px solid var(--line)}
   .dock .dock-go{background:var(--red);color:#fff}
@@ -505,3 +505,32 @@ a.chip:hover{background:var(--bone);color:var(--ink)}
 .names .here span{color:var(--red2);font-weight:700}
 @media (max-width:900px){.find-grid{grid-template-columns:1fr}.booth{max-width:300px;margin:10px auto 0}}
 main,footer{overflow-x:clip}
+
+/* "I don't know what to book" goes first, big */
+.svc-unsure span{min-height:auto;padding:18px 20px;border-width:2px;border-color:var(--red2);background:#1d0b0d}
+.svc-unsure b{font-family:var(--display);font-size:20px;letter-spacing:.04em;text-transform:uppercase}
+.svc-unsure em{font-style:normal;font-size:16px;color:var(--bone2);margin-top:4px}
+.svc-unsure input:checked+span em{color:#fff}
+
+/* headcount guide on packages */
+.pack-guests{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--bone) !important;font-weight:600}
+.pack-guests b{font-family:var(--display);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--red2)}
+/* host rewards */
+.rewards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));border:1px solid var(--red)}
+.rewards li{padding:26px 22px;border-right:1px solid var(--gold2);display:flex;flex-direction:column;gap:6px}
+.rewards li:last-child{border-right:0}
+.rewards b{font-family:var(--display);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--gray)}
+.rewards .reward{font-family:var(--serif);font-style:italic;font-weight:600;font-size:28px;line-height:1.15;color:var(--red2)}
+.rewards small{font-size:15.5px;color:var(--bone2)}
+a.stub-link{display:block;text-decoration:none;color:var(--bone)}
+a.stub-link:hover{border-color:var(--red2);background:#25090c}
+/* coming up: two countdown columns on the homepage */
+.coming{padding:0 0 110px}
+.coming-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.coming-col{display:flex;flex-direction:column;gap:14px}
+.coming-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--red);padding-bottom:10px}
+.coming-head h3{font-size:24px}
+.coming-head a{font-family:var(--display);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--red2);text-decoration:none}
+.expo.compact h3{font-size:21px}
+@media (max-width:900px){.coming-grid{grid-template-columns:1fr}.rewards li{border-right:0;border-bottom:1px solid var(--gold2)}.rewards li:last-child{border-bottom:0}}
+@media (max-width:720px){.coming{padding-bottom:80px}}

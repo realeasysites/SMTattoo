@@ -23,9 +23,14 @@
   }).catch(function () { $('svcWrap').innerHTML = '<p class="tk-warn">This page didn\'t load right. Refresh, or text <a href="sms:+15858772984">(585) 877-2984</a>.</p>'; });
 
   function renderServices() {
-    var html = '';
+    var UNSURE = /not sure|don.?t know/i, html = '';
+    // The "I don't know" option goes first and big: most people don't know what to pick.
+    cfg.services.filter(function (s) { return UNSURE.test(s.name); }).forEach(function (s) {
+      html += '<label class="svc svc-unsure"><input type="radio" name="service_id" value="' + s.id + '"><span><b>' + esc(s.name) + '</b><small>Start here if you\'re not sure</small><em>Tell me your idea and I\'ll pick the right appointment and price.</em></span></label>';
+    });
+    if (html) html += '<p class="tk-tip" style="margin:14px 0 2px">Or pick it yourself:</p>';
     GROUPS.forEach(function (g) {
-      var list = cfg.services.filter(function (s) { return s.category === g[0]; });
+      var list = cfg.services.filter(function (s) { return s.category === g[0] && !UNSURE.test(s.name); });
       if (!list.length) return;
       html += '<div class="svc-group"><h4>' + g[1] + '</h4><div class="svc-list">' + list.map(function (s) {
         return '<label class="svc"><input type="radio" name="service_id" value="' + s.id + '"><span><b>' + esc(s.name) + '</b><small>' + esc(s.price) + '</small></span></label>';
@@ -40,7 +45,7 @@
       $('svcBlurb').innerHTML = '<b>' + esc(service.name) + ' · ' + esc(service.price) + '</b><br>' + esc(service.blurb) + ' I\'ll hold about ' + hrs(service.minutes) + ' for it.';
       var special = service.category === 'special';
       $('placeReq').hidden = special;
-      $('ideaReq').hidden = /consult|not sure/i.test(service.name);
+      $('ideaReq').hidden = /consult|not sure|don.?t know/i.test(service.name);
       resetCal();
     });
   }
@@ -173,7 +178,7 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault(); msg.textContent = '';
     if (!service && !flash) return fail('Pick what you\'re getting.', $('stepWhat'));
-    var special = service && service.category === 'special', consult = service && /consult|not sure/i.test(service.name);
+    var special = service && service.category === 'special', consult = service && /consult|not sure|don.?t know/i.test(service.name);
     if (!special && !form.placement.value.trim()) return fail('Where on your body is it going?', form.placement);
     if (!flash && !consult && form.idea.value.trim().length < 5) return fail('Tell me a little about your idea.', form.idea);
     var alt = !$('altWrap').hidden;

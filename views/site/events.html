@@ -25,6 +25,26 @@
   </div>
 </section>
 
+<section class="section" id="upcoming">
+  <div class="shell">
+    <div class="section-head">
+      <h2>Upcoming <em>events</em></h2>
+      <p>Pop-ups, flash days and guest spots. Tattoo expos have <a href="/expos" style="color:var(--red2)">their own page</a>.</p>
+    </div>
+    {{events_upcoming}}
+  </div>
+</section>
+
+<section class="section" id="host-rewards">
+  <div class="shell">
+    <div class="section-head">
+      <h2>Host <em>rewards</em></h2>
+      <p>Businesses that host again get thanked for it. Rewards stack up as your events do.</p>
+    </div>
+    <ul class="rewards">{{host_rewards}}</ul>
+  </div>
+</section>
+
 <section class="section">
   <div class="shell">
     <div class="section-head"><h2>Good to <em>know</em></h2></div>
@@ -95,7 +115,7 @@
         <p class="stub-label">Rather just text?</p>
         <a class="stub-phone" href="sms:+15858772984">(585) 877-2984</a>
         <p>Send the date, venue and how many people you expect.</p>
-        <p class="stub-deal"><b>Hosting more than once?</b> Ask about perks for repeat host businesses.</p>
+        <a class="stub-deal stub-link" href="#host-rewards"><b>Hosting more than once?</b> See the rewards for repeat host businesses ›</a>
       </aside>
     </form>
   </div>
