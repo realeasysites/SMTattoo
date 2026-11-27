@@ -69,6 +69,7 @@ const pastExpos = (kind) => db.prepare(`SELECT * FROM expos WHERE COALESCE(end_d
 function countCard(e, compact) {
   return `<div class="expo${compact ? ' compact' : ''}"><span class="when">${esc(expoRange(e))}${e.city ? ' · ' + esc(e.city) : ''}</span><h3>${esc(e.name)}</h3>${e.note ? `<p style="margin:0;color:var(--bone2)">${esc(e.note)}</p>` : ''}<div class="count" data-count="${esc(e.start_date)}"><div><b>–</b><small>Days</small></div><div><b>–</b><small>Hours</small></div><div><b>–</b><small>Min</small></div></div>${e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener">Details ›</a>` : ''}</div>`;
 }
+const pastList = (list, title) => list.length ? `<div class="been"><h4>${title}</h4><ul class="past">${list.map((e) => `<li><b>${esc(e.name)}</b><span>${esc(expoRange(e))}${e.city ? ' · ' + esc(e.city) : ''}</span></li>`).join('')}</ul></div>` : '';
 const countEmpty = (what) => `<div class="empty">The next ${what} dates are coming soon. Follow along on <a href="https://www.instagram.com/selenamariatattoos" target="_blank" rel="noopener">Instagram</a>.</div>`;
 const img = (g, cls = '') => `<img src="/media/${esc(g.file)}" alt="${esc(g.title || 'Tattoo by Selena Maria')}"${g.w ? ` width="${g.w}" height="${g.h}"` : ''} loading="lazy"${cls}>`;
 
@@ -91,9 +92,12 @@ function schema() {
 // ---- pages ----
 router.get('/', (req, res) => {
   const ex = upcomingExpos().slice(0, 4);
-  const nextExpos = upcomingExpos('expo').slice(0, 2), nextEvents = upcomingExpos('event').slice(0, 2);
-  const coming = `<div class="coming-col"><div class="coming-head"><h3>Tattoo <em>expos</em></h3><a href="/expos">All expos ›</a></div>${nextExpos.length ? nextExpos.map((e) => countCard(e, true)).join('') : countEmpty('expo')}</div>`
-    + `<div class="coming-col"><div class="coming-head"><h3>Pop-ups &amp; <em>events</em></h3><a href="/events#upcoming">All events ›</a></div>${nextEvents.length ? nextEvents.map((e) => countCard(e, true)).join('') : countEmpty('event')}</div>`;
+  const col = (kind, title, link, label) => {
+    const next = upcomingExpos(kind).slice(0, 2), past = pastExpos(kind).slice(0, 5);
+    const nextHtml = next.length ? next.map((e) => countCard(e, true)).join('') : (past.length ? `<p class="coming-soon">Next ${label} dates coming soon.</p>` : countEmpty(label));
+    return `<div class="coming-col"><div class="coming-head"><h3>${title}</h3><a href="${link}">See all ›</a></div>${nextHtml}${pastList(past, 'Been there')}</div>`;
+  };
+  const coming = col('expo', 'Tattoo <em>expos</em>', '/expos', 'expo') + col('event', 'Pop-ups &amp; <em>events</em>', '/events#upcoming', 'event');
   const s = getSettings();
   const find = [`<li class="here"><a href="/book"><b>The studio, Greece NY</b><span>Most days</span></a></li>`]
     .concat(ex.map((e) => `<li class="soon"><a href="${e.kind === 'event' ? '/events#upcoming' : '/expos'}"><b>${esc(e.name)}</b><span>${esc(expoRange(e))}${e.city ? ' · ' + esc(e.city) : ''}</span></a></li>`))
@@ -144,15 +148,16 @@ router.get('/events', (req, res) => send(res, render('events', {
   business_packages: packCards('business'), business_options: packOptions('business'),
   host_rewards: db.prepare("SELECT * FROM packages WHERE kind = 'host' ORDER BY sort, id").all()
     .map((p) => `<li><b>${esc(p.name)}</b><span class="reward">${esc(p.price)}</span>${p.detail ? `<small>${esc(p.detail)}</small>` : ''}</li>`).join(''),
-  events_upcoming: (() => { const up = upcomingExpos('event'); return up.length ? `<div class="expos">${up.map((e) => countCard(e)).join('')}</div>` : countEmpty('pop-up and event'); })()
+  events_upcoming: (() => { const up = upcomingExpos('event'); return up.length ? `<div class="expos">${up.map((e) => countCard(e)).join('')}</div>` : countEmpty('pop-up and event'); })(),
+  events_past: pastList(pastExpos('event'), 'Events I\'ve done')
 })));
 
 router.get('/expos', (req, res) => {
-  const up = upcomingExpos('expo'), past = pastExpos();
+  const up = upcomingExpos('expo'), past = pastExpos('expo');
   const expos_upcoming = up.length ? `<div class="expos">${up.map((e) => countCard(e)).join('')}</div>` : countEmpty('expo');
-  const expos_past = past.length
-    ? `<ul class="past">${past.map((e) => `<li><b>${esc(e.name)}</b><span>${esc(expoRange(e))}${e.city ? ' · ' + esc(e.city) : ''}</span></li>`).join('')}</ul>`
-    : `<div class="booth-row" style="margin-top:0"><img src="/img/booth-2.webp" alt="Selena's expo table with the Selena Maria Tattoos tablecloth" loading="lazy"></div>`;
+  // Past expos are listed here so people can see her track record; the booth photo always stays.
+  const expos_past = (past.length ? `<ul class="past">${past.map((e) => `<li><b>${esc(e.name)}</b><span>${esc(expoRange(e))}${e.city ? ' · ' + esc(e.city) : ''}</span></li>`).join('')}</ul>` : '')
+    + `<div class="booth-row single"><img src="/img/booth-2.webp" alt="Selena's expo table with the Selena Maria Tattoos tablecloth" loading="lazy"></div>`;
   send(res, render('expos', {
     path: '/expos', title: 'Tattoo Expos & Appearances | Selena Maria Tattoos',
     desc: 'Where to find Selena Maria Tattoos next: tattoo expos, conventions, pop-ups and guest spots, with live countdowns.',

@@ -534,3 +534,12 @@ a.stub-link:hover{border-color:var(--red2);background:#25090c}
 .expo.compact h3{font-size:21px}
 @media (max-width:900px){.coming-grid{grid-template-columns:1fr}.rewards li{border-right:0;border-bottom:1px solid var(--gold2)}.rewards li:last-child{border-bottom:0}}
 @media (max-width:720px){.coming{padding-bottom:80px}}
+
+/* past expos/events lists */
+.been{margin-top:18px}
+.been h4{margin:0 0 6px;font-family:var(--display);font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gray)}
+.been .past b{font-size:19px}
+#upcoming .been{margin-top:34px}
+.coming-soon{margin:0;padding:14px 16px;border:1px dashed var(--line);color:var(--bone2)}
+.booth-row.single{grid-template-columns:1fr;margin-top:22px}
+.booth-row.single img{max-height:420px}
