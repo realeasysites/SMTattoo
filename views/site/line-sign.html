@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Booth sign | Selena Maria Tattoos</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Lora:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  @page{size:letter;margin:.45in}
+  body{margin:0;font-family:Lora,Georgia,serif;color:#000;background:#fff}
+  .sheet{max-width:7.6in;margin:0 auto;text-align:center;padding:18px}
+  .logo{width:72%;max-width:5in;margin:0 auto 8px;display:block;background:#000;padding:14px 22px;border-radius:6px}
+  h1{font-family:Cinzel,Georgia,serif;font-weight:900;font-size:40pt;margin:10px 0 2px;letter-spacing:.02em}
+  .sub{font-family:Cinzel,Georgia,serif;font-size:14pt;letter-spacing:.2em;margin:0 0 16px}
+  .qr{width:3.4in;height:3.4in;margin:6px auto;display:block;border:6px solid #000;padding:6px}
+  .url{font-family:Cinzel,Georgia,serif;font-size:15pt;font-weight:700;margin:6px 0 16px}
+  .rules{text-align:left;font-size:13.5pt;line-height:1.45;border-top:3px double #000;padding-top:12px}
+  .rules p{margin:0 0 10px}
+  .rules b{text-transform:uppercase}
+  .print{margin:20px auto;display:block;padding:14px 28px;font-size:17px;background:#c8161d;color:#fff;border:0;cursor:pointer}
+  @media print{.print{display:none}}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <img class="logo" src="/img/logo.webp" alt="Selena Maria Tattoos">
+  <h1>Getting tattooed?</h1>
+  <p class="sub">Scan to get on the list</p>
+  <img class="qr" src="/line/qr.svg" alt="QR code for the walk-in list">
+  <p class="url">{{url}}</p>
+  <div class="rules">
+    <p>Scan the code and add <b>your name</b>, <b>your cell number</b> and <b>a photo of the design you picked</b>, so I can have it ready by the time it's your turn. I'll text you when you're up.</p>
+    <p>If you are <u>not paying attention</u> and you take more than <b>10 minutes</b>, you will be skipped and bumped to the bottom of the list. It's not fair to make everyone wait on you.</p>
+    <p>Thank you! - Selena</p>
+  </div>
+</div>
+<button class="print" onclick="window.print()">Print this sign</button>
+</body>
+</html>

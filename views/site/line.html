@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" data-line="{{open}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Walk-in list | Selena Maria Tattoos</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d0a0b">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Lora:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css?v=20261128a">
+<style>
+  .lw{width:min(560px,100% - 28px);margin:0 auto;padding:22px 0 60px}
+  .lw-logo{display:block;width:min(300px,80%);margin:4px auto 18px}
+  .lw h1{font-size:clamp(30px,8vw,44px);text-align:center}
+  .lw .label{display:block;text-align:center;margin:8px 0 18px}
+  .rules{border:1px solid var(--red);background:#120d0e;padding:16px 18px;font-size:17px;margin-bottom:18px}
+  .rules p{margin:0 0 10px}.rules p:last-child{margin:0}
+  .rules b{color:var(--red2)}
+  .lw .ticket{grid-template-columns:1fr;box-shadow:6px 6px 0 var(--blood)}
+  .lw .tk-main{padding:22px 18px}
+  .lw .tk-grid{grid-template-columns:1fr}
+  .spot{text-align:center;padding:10px 0}
+  .spot .num{font-family:var(--display);font-weight:900;font-size:96px;line-height:1;color:var(--red2)}
+  .spot p{font-size:19px;margin:8px 0}
+  .turn{background:var(--red);color:#fff;padding:18px;text-align:center;font-family:var(--display);font-size:24px;letter-spacing:.04em;margin:10px 0}
+  [data-line=closed] #lineForm,[data-line=open] #closedBox{display:none}
+</style>
+</head>
+<body>
+<div class="trim" aria-hidden="true"></div>
+<main class="lw">
+  <img class="lw-logo" src="/img/logo.webp" alt="Selena Maria Tattoos" width="760" height="390">
+  <h1>Walk-in <em>list</em></h1>
+  <span class="label">{{event}}</span>
+
+  <div id="closedBox" class="rules">
+    <p><b>The walk-in list is closed right now.</b></p>
+    <p>It opens when I'm tattooing at an expo or pop-up. To book a regular appointment, <a href="/book" style="color:var(--red2)">request a tattoo here</a>.</p>
+  </div>
+
+  <div id="lineForm">
+    <div class="rules">
+      <p><b>If you're getting tattooed:</b> add your name, your cell number and a photo of the design you picked, so I can have it ready by the time it's your turn.</p>
+      <p>I'll text you when you're up. If you're not paying attention and you take more than <b>10 minutes</b>, you'll be skipped and bumped to the bottom of the list. It's not fair to make everyone wait on you.</p>
+      <p>Thank you! - Selena</p>
+    </div>
+
+    <form class="ticket" id="joinForm" novalidate>
+      <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="tk-main">
+        <div class="tk-grid">
+          <label class="cell">Your name *<input name="name" autocomplete="name" maxlength="60" required></label>
+          <label class="cell">Cell number *<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="(585) 555-0123"></label>
+        </div>
+        <label class="drop" for="photo" style="margin-top:14px">
+          <input type="file" id="photo" name="photo" accept="image/*">
+          <span aria-hidden="true" style="font-size:30px;line-height:1">✚</span>
+          <span><b id="photoLabel">Photo of the design you picked *</b><small>Snap the flash sheet or add a screenshot.</small></span>
+        </label>
+        <div class="thumbs" id="thumb"></div>
+        <label class="cell notes"><span>Or describe it (and where it's going)</span><textarea name="design" maxlength="200" style="min-height:80px" placeholder="Skull with wings from sheet 2, left forearm"></textarea></label>
+        <button class="btn btn-red btn-big" type="submit" id="joinBtn" style="margin-top:16px">Put me on the list</button>
+        <p class="form-msg" id="joinMsg" role="alert"></p>
+      </div>
+    </form>
+  </div>
+
+  <div id="mine" hidden>
+    <div class="spot" id="spotBox">
+      <p>You're on the list, <b id="myName"></b>.</p>
+      <div class="num" id="mySpot">–</div>
+      <p id="spotWords">in line</p>
+    </div>
+    <div class="turn" id="turnBox" hidden>It's your turn! Come to the booth.</div>
+    <div class="rules"><p>Keep your phone on you. I'll text you when you're up, and this page updates on its own.</p><p>If you're not back within <b>10 minutes</b> of my text, you'll be moved to the bottom of the list.</p></div>
+    <button class="btn btn-line" id="leaveBtn" style="width:100%">Take me off the list</button>
+  </div>
+</main>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)},KEY='smt_line',me=null,blob=null;
+  try{me=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  function show(){ if(!me)return; $('lineForm').hidden=true;$('closedBox').hidden=true;$('mine').hidden=false;poll(); }
+  function poll(){
+    fetch('/api/line/me?id='+me.id+'&t='+encodeURIComponent(me.token),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+      if(j.status==='gone'||j.status==='left'||j.status==='done'){try{localStorage.removeItem(KEY)}catch(e){};location.reload();return}
+      $('myName').textContent=j.name;
+      if(j.status==='called'){$('turnBox').hidden=false;$('mySpot').textContent='Now';$('spotWords').textContent='';}
+      else{$('turnBox').hidden=true;$('mySpot').textContent='#'+j.spot;$('spotWords').textContent=j.spot===1?'You\'re next':(j.spot-1)+' ahead of you';}
+    }).catch(function(){});
+  }
+  if(me){show();setInterval(poll,20000)}
+  $('photo').addEventListener('change',function(){
+    var f=this.files&&this.files[0];if(!f)return;
+    var url=URL.createObjectURL(f),im=new Image();
+    im.onload=function(){var r=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*r);c.height=Math.round(im.naturalHeight*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(function(b){blob=b||f},'image/jpeg',.85);$('thumb').innerHTML='<figure><img src="'+url+'" alt="Your design"></figure>';$('photoLabel').textContent='Photo added ✓'};
+    im.onerror=function(){blob=f};im.src=url;
+  });
+  $('joinForm').addEventListener('submit',function(e){
+    e.preventDefault();var f=e.target,msg=$('joinMsg');msg.textContent='';
+    if(!f.name.value.trim())return msg.textContent='Add your name.';
+    if(f.phone.value.replace(/\D/g,'').length<10)return msg.textContent='Add a 10-digit cell number so I can text you.';
+    if(!blob&&!f.design.value.trim())return msg.textContent='Add a photo of the design you picked (or describe it).';
+    var fd=new FormData();fd.append('name',f.name.value);fd.append('phone',f.phone.value);fd.append('design',f.design.value);fd.append('website',f.website.value);if(blob)fd.append('photo',blob,'design.jpg');
+    $('joinBtn').disabled=true;$('joinBtn').textContent='Adding you…';
+    fetch('/api/line',{method:'POST',body:fd}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(res){
+      if(!res.ok)throw new Error(res.j.error||'Something went wrong.');
+      me={id:res.j.id,token:res.j.token};try{localStorage.setItem(KEY,JSON.stringify(me))}catch(e){}
+      show();setInterval(poll,20000);scrollTo(0,0);
+    }).catch(function(err){msg.textContent=err.message}).finally(function(){$('joinBtn').disabled=false;$('joinBtn').textContent='Put me on the list'});
+  });
+  $('leaveBtn').onclick=function(){if(!confirm('Take yourself off the list?'))return;fetch('/api/line/me/leave',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:me.id,t:me.token})}).then(function(){try{localStorage.removeItem(KEY)}catch(e){};location.reload()})};
+})();
+</script>
+</body>
+</html>

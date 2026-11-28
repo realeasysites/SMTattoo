@@ -346,6 +346,7 @@ router.post('/api/admin/checklists', (req, res) => {
   res.json({ ok: true, lists: lists() });
 });
 router.delete('/api/admin/checklists/:id', ownerOnly, (req, res) => { db.prepare('DELETE FROM checklists WHERE id = ?').run(Number(req.params.id)); res.json({ ok: true, lists: lists() }); });
+router.post('/api/admin/checklists/:id/restocked', (req, res) => { db.prepare('UPDATE checklist_items SET restock = 0 WHERE list_id = ?').run(Number(req.params.id)); res.json({ ok: true, lists: lists() }); });
 router.post('/api/admin/checklists/:id/reset', (req, res) => { db.prepare('UPDATE checklist_items SET checked = 0 WHERE list_id = ?').run(Number(req.params.id)); res.json({ ok: true, lists: lists() }); });
 // Add one item, or many at once (one per line; a line ending in ":" starts a new section).
 router.post('/api/admin/checklists/:id/items', (req, res) => {
@@ -362,6 +363,7 @@ router.post('/api/admin/checklists/:id/items', (req, res) => {
 router.patch('/api/admin/checklist-items/:id', (req, res) => {
   const b = req.body || {}, id = Number(req.params.id);
   if (b.checked !== undefined) db.prepare('UPDATE checklist_items SET checked = ? WHERE id = ?').run(b.checked ? 1 : 0, id);
+  if (b.restock !== undefined) db.prepare('UPDATE checklist_items SET restock = ? WHERE id = ?').run(b.restock ? 1 : 0, id);
   if (b.text !== undefined && clean(b.text, 120)) db.prepare('UPDATE checklist_items SET text = ? WHERE id = ?').run(clean(b.text, 120), id);
   if (b.section !== undefined) db.prepare('UPDATE checklist_items SET section = ? WHERE id = ?').run(clean(b.section, 60), id);
   res.json({ ok: true });

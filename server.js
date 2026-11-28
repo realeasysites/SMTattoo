@@ -25,6 +25,7 @@ app.use((req, res, next) => {
 
 app.get('/healthz', (req, res) => res.send('ok'));
 app.use(require('./routes/admin'));
+app.use(require('./routes/line'));
 app.use('/api', express.json({ limit: '30kb' }), require('./routes/public'));
 const pages = require('./routes/pages');
 app.use(pages);

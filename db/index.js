@@ -128,14 +128,10 @@ CREATE TABLE IF NOT EXISTS checklist_items (
   sort INTEGER NOT NULL DEFAULT 0
 );
 `);
-// Her packing lists start empty (named the way she uses them); she fills them in.
-if (!db.prepare('SELECT COUNT(*) n FROM checklists').get().n) {
-  const c = db.prepare('INSERT INTO checklists (name, sort) VALUES (?, ?)');
-  c.run('Travel / expo kit', 0); c.run('In-shop', 1);
-}
 
 // ---------- settings ----------
 const DEFAULT_HOURS = { sun: null, mon: ['11:00', '15:00'], tue: ['11:00', '15:00'], wed: ['11:00', '24:00'], thu: ['11:00', '24:00'], fri: ['11:00', '24:00'], sat: ['11:00', '24:00'] };
+function getSettingsRaw(key) { const r = db.prepare('SELECT value FROM settings WHERE key = ?').get(key); return r ? r.value : null; }
 const DEFAULTS = {
   hours: JSON.stringify(DEFAULT_HOURS),
   studio_name: 'The studio',
@@ -149,7 +145,10 @@ const DEFAULTS = {
   confirm_text: 'Hi {first}! You\'re booked with Selena Maria Tattoos on {when} at {where}. Cash only, $100 shop minimum. Cancellations within 24 hrs or no-shows are charged 35%. Reply here with any questions. - Selena',
   aftercare_text: 'Thank you for getting tattooed with me! Aftercare: leave the wrap on for the time we talked about, wash gently with unscented soap and lukewarm water, pat dry, and use a thin layer of unscented lotion 2-3x a day. No soaking, pools or sun for 2 weeks, and don\'t pick or scratch. Questions? Text me. - Selena',
   followup_text: 'Hi {first}! It\'s been about 4 weeks since your tattoo. How\'s it healing? I\'d love a photo of it healed. And whenever you\'re ready for the next one, you can book at {site}/book - Selena',
-  staff_label: 'Studio manager'
+  staff_label: 'Studio manager',
+  line_open: '0',
+  line_event: '',
+  line_turn_text: 'Hi {first}! It\'s your turn to get tattooed. Come on over to the booth. - Selena'
 };
 function getSettings() {
   const out = { ...DEFAULTS };
@@ -221,6 +220,62 @@ if (!db.prepare("SELECT COUNT(*) n FROM packages WHERE kind = 'host'").get().n) 
    ['3rd event', '$75 credit or framed artwork', 'Your pick.'],
    ['5th event', 'VIP host + $100 credit', 'VIP host status and a special credit.'],
    ['Every repeat host', 'First pick of dates', 'Priority booking for future event dates.']].forEach((r, i) => h.run(r[0], r[1], r[2], i));
+}
+
+db.exec(`
+CREATE TABLE IF NOT EXISTS walkins (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  token TEXT NOT NULL,
+  name TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  design TEXT NOT NULL DEFAULT '',        -- what they picked, in words
+  file TEXT,                              -- photo of the flash they picked (private)
+  status TEXT NOT NULL DEFAULT 'waiting', -- waiting | called | done | left
+  pos REAL NOT NULL,                      -- order in line (skip = move to the bottom)
+  called_at TEXT,
+  skips INTEGER NOT NULL DEFAULT 0
+);
+`);
+if (!cols('checklist_items').includes('restock')) db.exec('ALTER TABLE checklist_items ADD COLUMN restock INTEGER NOT NULL DEFAULT 0');
+
+// Her two printed forms, loaded once (word for word). After that the lists are hers to edit.
+const SHOP = [
+  ['Supplies', ['Saniderm', 'Saran Wrap', 'Tape', 'Bottle bags', 'Gloves', 'Grip tape', 'Small ink cups', 'Medium ink cups', 'Large ink cups', 'Razors', 'Vaseline', 'Bibs', 'Barrier film', 'Bounty paper towels', 'Thermal paper', 'Stencil paper', 'Alcohol', 'Bactine', 'Distilled water', 'CaviWipes', 'Black ink', 'Grey wash ink set', 'White ink', 'Color ink (which colors?)', 'Lint roller', 'Stencil stuff']],
+  ['Needles · RLT', ['3 RLT', '5 RLT', '9 RLT', '14 RLT', '18 RLT']],
+  ['Needles · MAG', ['7 MAG', '13 MAG']],
+  ['Needles · RS', ['7 RS', '14 RS']],
+  ['Advertising', ['Business cards', 'Stickers', 'Update photos (portfolio)']]
+];
+const TRAVEL = [
+  ['Grab from the shop', ['Tattoo machine', 'Stencil printer', 'Any extra needles']],
+  ['Big furniture (not in Husky)', ['Dolly', 'Wagon', 'Folding chairs', 'Folding table', 'Massage table', 'Rolling chair', 'Poster', '"Candy" machine']],
+  ['Advertising bin', ['Banner', 'Business cards', 'Business card holder', 'Candelabras', 'Tattoo tray', 'Menu', 'Portfolio', 'Flash binder', 'End table raven stuff', 'Easel', 'Candy machine balls', 'Light', 'Background stand', 'Background drop', 'Paper towel / Saran Wrap holder']],
+  ['Tier 1A · Tools & essentials', ['Tattoo machines', 'Box cutter', 'Scissors', 'Screwdrivers', 'Ziplock bagged hardware for furniture', 'Zip ties', 'Tape', 'Power strip', 'Headlamp', 'Ibuprofen', 'Hair ties', 'Nipple pasties', 'Saniderm', 'Saran Wrap']],
+  ['Tier 1B · Stencil stuff', ['Stencil printer', 'Thermal paper', 'Stencil paper', 'Extra lights', 'Extension cord', 'Lint roller']],
+  ['Tier 2 · Tattoo setup', ['Gloves', 'Bottle bags', 'Grip tape', 'Small ink caps', 'Large ink caps', 'Popsicle sticks', 'Razors', 'Vaseline packets']],
+  ['Tier 3 · Stencil & station', ['Barrier film', 'Bibs', 'Bounty', 'Needle holder', 'Needles']],
+  ['Tier 4 · Liquids & extras', ['Armrest', 'Pillow', 'Alcohol', 'Bactine', 'Distilled water', 'Sharps container', 'Garbage bags', 'CaviWipes', 'Black ink', 'White ink', 'Red ink', 'Color ink set', 'Stencil stuff', 'Magnetic light', 'Square banner']],
+  ['Needle sizes · RLT', ['3 RLT', '5 RLT', '9 RLT', '14 RLT', '18 RLT']],
+  ['Needle sizes · MAG', ['7 MAG', '13 MAG']],
+  ['Needle sizes · RS', ['7 RS', '14 RS']],
+  ['Personal items', ['Gum', 'Deodorant', 'Dry shampoo', 'Perfume']]
+];
+if (getSettingsRaw('seeded_lists') !== '1') {
+  const findOrMake = (names, name, sort) => {
+    for (const n of names) { const r = db.prepare('SELECT * FROM checklists WHERE name = ?').get(n); if (r) { db.prepare('UPDATE checklists SET name = ?, sort = ? WHERE id = ?').run(name, sort, r.id); return r.id; } }
+    return db.prepare('INSERT INTO checklists (name, sort) VALUES (?, ?)').run(name, sort).lastInsertRowid;
+  };
+  db.transaction(() => {
+    for (const [names, name, sort, data] of [[['Travel / expo kit', 'Travel packing checklist'], 'Travel packing checklist', 0, TRAVEL], [['In-shop', 'Shop inventory list'], 'Shop inventory list', 1, SHOP]]) {
+      const id = findOrMake(names, name, sort);
+      if (db.prepare('SELECT COUNT(*) n FROM checklist_items WHERE list_id = ?').get(id).n) continue; // never overwrite her edits
+      const ins = db.prepare('INSERT INTO checklist_items (list_id, section, text, sort) VALUES (?, ?, ?, ?)');
+      let k = 0;
+      for (const [section, items] of data) for (const t of items) ins.run(id, section, t, ++k);
+    }
+    db.prepare("INSERT INTO settings (key, value) VALUES ('seeded_lists', '1') ON CONFLICT(key) DO UPDATE SET value = '1'").run();
+  })();
 }
 
 module.exports = { db, DATA_DIR, getSettings, setSetting, getHours, DEFAULT_HOURS };

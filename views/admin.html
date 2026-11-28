@@ -109,6 +109,18 @@ th{font-size:13px;color:var(--gray);text-transform:uppercase;letter-spacing:.05e
 .editing .ck-item{cursor:default}
 .ck-edit button{min-height:40px;min-width:44px;border:1px solid var(--line);background:var(--ink);cursor:pointer}
 #ckPrint{display:none}
+.ck-rs{flex:none;min-height:40px;padding:4px 10px;border:1px solid var(--line);background:var(--ink);color:var(--gray);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.ck-rs.on{background:#3a0b0e;border-color:var(--red2);color:#fff}
+.editing .ck-rs{display:none}
+.ck-restock{border:2px solid var(--red2);background:#1d0b0d;padding:14px 16px;margin-bottom:14px}
+.ck-restock b{color:var(--red2)}
+.ln{display:grid;grid-template-columns:54px 72px 1fr;gap:12px;align-items:center;border:1px solid var(--line);background:var(--ink2);padding:10px 12px;margin-bottom:8px}
+.ln.called{border-color:var(--red2);background:#1d0b0d}
+.ln .pos{font-size:30px;font-weight:800;color:var(--red2);text-align:center}
+.ln img{width:72px;height:72px;object-fit:cover;border:1px solid var(--line);cursor:zoom-in;background:#fff}
+.ln .noimg{width:72px;height:72px;border:1px dashed var(--line);display:grid;place-items:center;color:var(--gray);font-size:12px;text-align:center}
+.ln .acts{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.ln .nm{font-size:19px;font-weight:700}
 @media print{
   body{background:#fff;color:#000;padding:0}
   body>*:not(#ckPrint){display:none!important}
@@ -134,6 +146,7 @@ th{font-size:13px;color:var(--gray);text-transform:uppercase;letter-spacing:.05e
   <button data-tab="gallery">Portfolio &amp; flash</button>
   <button data-tab="schedule">Schedule</button>
   <button data-tab="checklists">Checklists</button>
+  <button data-tab="line">Walk-in line</button>
   <button data-tab="expos" data-owner>Expos &amp; events</button>
   <button data-tab="prices" data-owner>Prices &amp; packages</button>
   <button data-tab="settings" data-owner>Settings</button>
@@ -257,6 +270,24 @@ th{font-size:13px;color:var(--gray);text-transform:uppercase;letter-spacing:.05e
     </div>
   </section>
 
+  <!-- WALK-IN LINE -->
+  <section data-view="line" hidden>
+    <div class="ck-top"><h2 style="margin:0">Walk-in line</h2><div class="row"><a class="btn ghost sm" href="/line/sign" target="_blank">Print booth sign</a><a class="btn ghost sm" href="/line" target="_blank">Client page</a></div></div>
+    <div class="panel" data-owner>
+      <label class="row" style="gap:10px;font-weight:700;font-size:18px"><input type="checkbox" id="lnOpen" style="width:26px;height:26px"> Walk-in list is open</label>
+      <div class="grid2" style="margin-top:10px">
+        <label class="f">Event name (shows on the sign-up page)<input type="text" id="lnEvent" placeholder="Rochester Tattoo Expo"></label>
+        <label class="f">"Your turn" text<input type="text" id="lnText"></label>
+      </div>
+      <button class="btn ghost sm" id="lnSave" style="margin-top:10px">Save</button>
+    </div>
+    <p class="muted" id="lnCount"></p>
+    <div id="lnList"></div>
+    <h3>Done &amp; left</h3>
+    <div id="lnDone"></div>
+    <button class="btn danger sm" id="lnClear" data-owner style="margin-top:12px">Clear the whole list (after the event)</button>
+  </section>
+
   <!-- EXPOS -->
   <section data-view="expos" hidden>
     <h2>Expos &amp; events</h2>
@@ -365,7 +396,7 @@ function go(tab){
   TAB=tab;
   [].forEach.call(document.querySelectorAll('#tabs button'),function(b){if(b.getAttribute('data-tab')===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   [].forEach.call(document.querySelectorAll('[data-view]'),function(s){s.hidden=s.getAttribute('data-view')!==tab});
-  ({projects:loadProjects,events:loadEvents,gallery:loadGallery,schedule:loadSchedule,checklists:loadChecklists,expos:loadExpos,prices:loadPrices,settings:loadSettings})[tab]();
+  ({projects:loadProjects,events:loadEvents,gallery:loadGallery,schedule:loadSchedule,checklists:loadChecklists,line:loadLine,expos:loadExpos,prices:loadPrices,settings:loadSettings})[tab]();
   scrollTo(0,0);
 }
 
@@ -535,7 +566,9 @@ function drawCk(){
   $('ckChips').innerHTML=CK.map(function(x){var d=x.items.filter(function(i){return i.checked}).length;return'<button data-ck="'+x.id+'" aria-pressed="'+(x.id===CKID)+'">'+esc(x.name)+' <span class="n">'+d+'/'+x.items.length+'</span></button>'}).join('');
   if(!l){$('ckBody').innerHTML='<div class="empty">No lists yet. Make one below.</div>';return}
   var done=l.items.filter(function(i){return i.checked}).length,total=l.items.length;
-  var h='<div class="row" style="justify-content:space-between"><b style="font-size:19px">'+esc(l.name)+'</b><span class="muted">'+done+' of '+total+' packed</span></div><div class="ck-progress"><i style="width:'+(total?Math.round(done/total*100):0)+'%"></i></div>';
+  var rs=l.items.filter(function(i){return i.restock});
+  var h=rs.length?'<div class="ck-restock"><b>Needs restock ('+rs.length+'):</b> '+rs.map(function(i){return esc(i.text)}).join(', ')+'<div class="row" style="margin-top:10px"><a class="btn red sm" href="sms:?&body='+encodeURIComponent('Restock list:\n'+rs.map(function(i){return'- '+i.text}).join('\n'))+'">Text this list</a><button class="btn ghost sm" id="ckRsClear">Got it all, clear restock</button></div></div>':'';
+  h+='<div class="row" style="justify-content:space-between"><b style="font-size:19px">'+esc(l.name)+'</b><span class="muted">'+done+' of '+total+' checked</span></div><div class="ck-progress"><i style="width:'+(total?Math.round(done/total*100):0)+'%"></i></div>';
   if(!total)h+='<div class="empty">This list is empty. Add items below, or paste your whole printed list at once.</div>';
   else{
     var secs=[];l.items.forEach(function(i){if(secs.indexOf(i.section)<0)secs.push(i.section)});
@@ -543,14 +576,15 @@ function drawCk(){
     secs.forEach(function(s){
       if(s)h+='<div class="ck-sec">'+esc(s)+'</div>';
       l.items.filter(function(i){return i.section===s}).forEach(function(i){
-        h+='<div class="ck-item'+(i.checked?' on':'')+'" data-i="'+i.id+'" role="checkbox" aria-checked="'+(!!i.checked)+'" tabindex="0"><span class="ck-bub"></span><span class="ck-text">'+esc(i.text)+'</span><span class="ck-edit"><button data-ren aria-label="Rename">✎</button><button data-del aria-label="Delete" style="color:#ff8b8b">×</button></span></div>';
+        h+='<div class="ck-item'+(i.checked?' on':'')+'" data-i="'+i.id+'" role="checkbox" aria-checked="'+(!!i.checked)+'" tabindex="0"><span class="ck-bub"></span><span class="ck-text">'+esc(i.text)+'</span><button class="ck-rs'+(i.restock?' on':'')+'" data-rs aria-pressed="'+(!!i.restock)+'">'+(i.restock?'Restock ✓':'Restock')+'</button><span class="ck-edit"><button data-ren aria-label="Rename">✎</button><button data-del aria-label="Delete" style="color:#ff8b8b">×</button></span></div>';
       });
     });
-    h+='</div><div class="row" style="margin-top:14px"><button class="btn white" id="ckReset">Uncheck everything (start a new event)</button></div>';
+    h+='</div><div class="row" style="margin-top:14px"><button class="btn white" id="ckReset">Uncheck everything (start fresh)</button></div>';
   }
   $('ckBody').innerHTML=h;
   $('ckSections').innerHTML=l.items.map(function(i){return i.section}).filter(function(s,k,a){return s&&a.indexOf(s)===k}).map(function(s){return'<option value="'+esc(s)+'">'}).join('');
   $('ckEditBtn').textContent=CKEDIT?'Done editing':'Edit list';
+  var rc=$('ckRsClear');if(rc)rc.onclick=function(){api('POST','/api/admin/checklists/'+l.id+'/restocked').then(function(j){CK=j.lists;drawCk()})};
   var r=$('ckReset');if(r)r.onclick=function(){if(confirm('Uncheck everything on "'+l.name+'"?'))api('POST','/api/admin/checklists/'+l.id+'/reset').then(function(j){CK=j.lists;drawCk()})};
 }
 $('ckChips').addEventListener('click',function(e){var b=e.target.closest('[data-ck]');if(b){CKID=+b.getAttribute('data-ck');drawCk()}});
@@ -564,6 +598,7 @@ function toggleItem(row){
 function drawCkCounts(){var y=scrollY;drawCk();scrollTo(0,y)}
 $('ckBody').addEventListener('click',function(e){
   var row=e.target.closest('.ck-item');if(!row)return;var id=row.getAttribute('data-i');
+  if(e.target.hasAttribute('data-rs')){var on=!e.target.classList.contains('on');CK.forEach(function(l){l.items.forEach(function(i){if(i.id==id)i.restock=on?1:0})});drawCkCounts();api('PATCH','/api/admin/checklist-items/'+id,{restock:on}).catch(function(x){toast(x.message,1);loadChecklists()});return}
   if(e.target.hasAttribute('data-del')){if(confirm('Delete this item?'))api('DELETE','/api/admin/checklist-items/'+id).then(loadChecklists);return}
   if(e.target.hasAttribute('data-ren')){var t=prompt('Rename item',row.querySelector('.ck-text').textContent);if(t)api('PATCH','/api/admin/checklist-items/'+id,{text:t}).then(loadChecklists);return}
   if(!CKEDIT)toggleItem(row);
@@ -585,6 +620,32 @@ $('ckPrintBtn').onclick=function(){
 };
 // Keep both phones in step: refresh the open list every 10 seconds (not while editing or typing).
 setInterval(function(){if(TAB==='checklists'&&!CKEDIT&&!document.hidden&&['ckText','ckSection','ckPaste','ckNewName'].indexOf((document.activeElement||{}).id)<0)loadChecklists()},10000);
+
+// ---------- walk-in line ----------
+function loadLine(){
+  api('GET','/api/admin/line').then(function(j){
+    var o=owner();
+    if(o&&document.activeElement!==$('lnEvent')&&document.activeElement!==$('lnText')){$('lnOpen').checked=j.open;$('lnEvent').value=j.event||'';$('lnText').value=j.turn_text||''}
+    $('lnCount').textContent=(j.open?'Open':'Closed')+' · '+j.line.length+' waiting';
+    var nav=document.querySelector('#tabs [data-tab=line]');nav.innerHTML='Walk-in line'+(j.line.length?'<span class="n">'+j.line.length+'</span>':'');
+    $('lnList').innerHTML=j.line.length?j.line.map(function(w,k){
+      return'<div class="ln'+(w.status==='called'?' called':'')+'" data-w="'+w.id+'"><div class="pos">'+(k+1)+'</div>'+(w.photo?'<img src="'+w.photo+'" alt="" data-zoom>':'<div class="noimg">no photo</div>')+'<div><div class="nm">'+esc(w.name)+'</div><div class="muted">'+[esc(w.design||''),w.skips?'skipped '+w.skips+'×':'',w.status==='called'?'<b style="color:var(--red2)">texted '+ago(w.called_at)+'</b>':'joined '+ago(w.created_at)].filter(Boolean).join(' · ')+'</div></div><div class="acts">'+
+      (o&&w.phone?'<a class="btn red sm" data-call href="'+sms(w.phone,w.turn_text)+'">'+(w.status==='called'?'Text again':'Text: your turn')+'</a>':'')+
+      '<button class="btn white sm" data-act="done">Done</button><button class="btn ghost sm" data-act="skip">Skip to bottom</button></div></div>'}).join(''):'<div class="empty">Nobody in line yet. People join by scanning the QR code on your booth sign.</div>';
+    $('lnDone').innerHTML=j.finished.length?j.finished.map(function(w){return'<div class="ln" data-w="'+w.id+'" style="opacity:.75"><div class="pos" style="font-size:18px;color:var(--gray)">'+(w.status==='done'?'✓':'left')+'</div>'+(w.photo?'<img src="'+w.photo+'" alt="" data-zoom>':'<div class="noimg">no photo</div>')+'<div><div class="nm">'+esc(w.name)+'</div><div class="muted">'+esc(w.design||'')+'</div></div><div class="acts"><button class="btn ghost sm" data-act="back">Put back at the top</button></div></div>'}).join(''):'<p class="muted">Nobody yet.</p>';
+  });
+}
+function lnClick(e){
+  var z=e.target.closest('[data-zoom]');if(z){var lb=document.createElement('div');lb.className='lb';lb.innerHTML='<img src="'+z.src+'" alt="">';lb.onclick=function(){lb.remove()};document.body.appendChild(lb);return}
+  var row=e.target.closest('[data-w]');if(!row)return;var id=row.getAttribute('data-w');
+  if(e.target.hasAttribute('data-call')){api('POST','/api/admin/line/'+id+'/call').then(loadLine);return}
+  var a=e.target.getAttribute('data-act');if(a)api('POST','/api/admin/line/'+id+'/'+a).then(loadLine).catch(function(x){toast(x.message,1)});
+}
+$('lnList').addEventListener('click',lnClick);$('lnDone').addEventListener('click',lnClick);
+$('lnSave').onclick=function(){api('PUT','/api/admin/line/settings',{open:$('lnOpen').checked,event:$('lnEvent').value,turn_text:$('lnText').value}).then(function(){toast('Saved');loadLine()})};
+$('lnOpen').onchange=function(){api('PUT','/api/admin/line/settings',{open:this.checked}).then(function(){toast($('lnOpen').checked?'Walk-in list is open':'Walk-in list is closed');loadLine()})};
+$('lnClear').onclick=function(){if(confirm('Clear everyone off the walk-in list? Do this after the event.'))api('POST','/api/admin/line/clear').then(loadLine)};
+setInterval(function(){if(TAB==='line'&&!document.hidden)loadLine()},10000);
 
 // ---------- expos ----------
 var EXPOS=[];
