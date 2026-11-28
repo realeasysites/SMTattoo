@@ -92,6 +92,33 @@ th{font-size:13px;color:var(--gray);text-transform:uppercase;letter-spacing:.05e
 .ok{color:var(--ok);font-weight:700}.bad{color:var(--red2);font-weight:700}
 .lb{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:16px}
 .lb img{max-width:100%;max-height:92vh}
+/* checklists */
+.ck-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.ck-progress{height:10px;background:var(--ink2);border:1px solid var(--line);margin:4px 0 16px}
+.ck-progress i{display:block;height:100%;background:var(--red);transition:width .2s}
+.ck-sec{margin:18px 0 6px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--red2)}
+.ck-item{display:flex;align-items:center;gap:14px;min-height:58px;padding:8px 12px;border:1px solid var(--line);border-top:0;background:var(--ink2);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.ck-sec+.ck-item,.ck-list>.ck-item:first-child{border-top:1px solid var(--line)}
+.ck-bub{flex:none;width:30px;height:30px;border-radius:50%;border:2.5px solid var(--bone);display:grid;place-items:center}
+.ck-item.on .ck-bub{background:var(--red);border-color:var(--red)}
+.ck-item.on .ck-bub:after{content:"";width:8px;height:14px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
+.ck-text{flex:1;font-size:18px;line-height:1.3}
+.ck-item.on .ck-text{color:var(--gray);text-decoration:line-through;text-decoration-color:var(--red2)}
+.ck-edit{display:none;gap:6px}
+.editing .ck-edit{display:flex}
+.editing .ck-item{cursor:default}
+.ck-edit button{min-height:40px;min-width:44px;border:1px solid var(--line);background:var(--ink);cursor:pointer}
+#ckPrint{display:none}
+@media print{
+  body{background:#fff;color:#000;padding:0}
+  body>*:not(#ckPrint){display:none!important}
+  #ckPrint{display:block;font:14pt/1.4 Georgia,serif;color:#000}
+  #ckPrint h1{font-size:20pt;margin:0 0 4pt}
+  #ckPrint h2{font-size:12pt;letter-spacing:.1em;text-transform:uppercase;margin:14pt 0 4pt;border-bottom:1pt solid #000}
+  #ckPrint li{list-style:none;padding:4pt 0;border-bottom:.5pt solid #bbb}
+  #ckPrint li:before{content:"";display:inline-block;width:12pt;height:12pt;border:1.2pt solid #000;margin-right:10pt;vertical-align:-2pt}
+  #ckPrint ul{padding:0;margin:0;columns:2;column-gap:28pt}
+}
 @media(max-width:640px){.grid2,.grid3{grid-template-columns:1fr}dl.facts{grid-template-columns:1fr}dl.facts dt{padding-top:8px}.hours-row{grid-template-columns:52px 70px 1fr 1fr}}
 </style>
 </head>
@@ -106,6 +133,7 @@ th{font-size:13px;color:var(--gray);text-transform:uppercase;letter-spacing:.05e
   <button data-tab="events" data-owner>Event inquiries</button>
   <button data-tab="gallery">Portfolio &amp; flash</button>
   <button data-tab="schedule">Schedule</button>
+  <button data-tab="checklists">Checklists</button>
   <button data-tab="expos" data-owner>Expos &amp; events</button>
   <button data-tab="prices" data-owner>Prices &amp; packages</button>
   <button data-tab="settings" data-owner>Settings</button>
@@ -198,6 +226,37 @@ th{font-size:13px;color:var(--gray);text-transform:uppercase;letter-spacing:.05e
     </div>
   </section>
 
+  <!-- CHECKLISTS -->
+  <section data-view="checklists" hidden>
+    <div class="ck-top">
+      <h2 style="margin:0">Checklists</h2>
+      <div class="row">
+        <button class="btn ghost sm" id="ckEditBtn">Edit list</button>
+        <button class="btn ghost sm" id="ckPrintBtn">Print</button>
+      </div>
+    </div>
+    <div class="chips" id="ckChips"></div>
+    <div id="ckBody"></div>
+    <div class="panel" id="ckAdd" style="margin-top:16px">
+      <h3 style="margin-top:0">Add to this list</h3>
+      <div class="grid2">
+        <label class="f">Section (optional)<input type="text" id="ckSection" placeholder="Machines &amp; power" list="ckSections"></label>
+        <label class="f">Item<input type="text" id="ckText" placeholder="Extension cord" enterkeyhint="done"></label>
+      </div>
+      <datalist id="ckSections"></datalist>
+      <div class="row" style="margin-top:10px"><button class="btn red" id="ckAddBtn">Add</button><button class="btn ghost sm" id="ckPasteBtn">Paste a whole list</button></div>
+      <div id="ckPasteWrap" hidden style="margin-top:12px">
+        <label class="f">One item per line. A line ending in ":" starts a section.<textarea id="ckPaste" style="min-height:180px" placeholder="Machines &amp; power:&#10;Rotary machine&#10;Power supply&#10;Extension cord&#10;Setup:&#10;Table cover&#10;Barrier film"></textarea></label>
+        <button class="btn red" id="ckPasteGo" style="margin-top:10px">Add all</button>
+      </div>
+    </div>
+    <div class="panel" id="ckManage">
+      <h3 style="margin-top:0">Lists</h3>
+      <div class="row"><input type="text" id="ckNewName" placeholder="New list name (Wedding kit)" style="flex:1;min-width:200px"><button class="btn ghost" id="ckNewBtn">Make a new list</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="ckRename">Rename this list</button><button class="btn danger sm" id="ckDelList" data-owner>Delete this list</button></div>
+    </div>
+  </section>
+
   <!-- EXPOS -->
   <section data-view="expos" hidden>
     <h2>Expos &amp; events</h2>
@@ -270,6 +329,7 @@ th{font-size:13px;color:var(--gray);text-transform:uppercase;letter-spacing:.05e
   </section>
 </main>
 
+<div id="ckPrint"></div>
 <div class="drawer" id="drawer" hidden><div class="sheet" id="sheet"></div></div>
 
 <script>
@@ -305,7 +365,7 @@ function go(tab){
   TAB=tab;
   [].forEach.call(document.querySelectorAll('#tabs button'),function(b){if(b.getAttribute('data-tab')===tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   [].forEach.call(document.querySelectorAll('[data-view]'),function(s){s.hidden=s.getAttribute('data-view')!==tab});
-  ({projects:loadProjects,events:loadEvents,gallery:loadGallery,schedule:loadSchedule,expos:loadExpos,prices:loadPrices,settings:loadSettings})[tab]();
+  ({projects:loadProjects,events:loadEvents,gallery:loadGallery,schedule:loadSchedule,checklists:loadChecklists,expos:loadExpos,prices:loadPrices,settings:loadSettings})[tab]();
   scrollTo(0,0);
 }
 
@@ -465,6 +525,66 @@ $('saveHours').onclick=function(){var b={};DAYS.forEach(function(d){var k=d[0];i
 $('dType').onchange=function(){$('dLocWrap').hidden=this.value!=='away'};
 $('dSave').onclick=function(){api('PUT','/api/admin/schedule/days',{date:$('dFrom').value,until:$('dTo').value,closed:$('dType').value==='closed',location:$('dLoc').value,note:$('dNote').value}).then(function(j){toast(j.count+' day'+(j.count>1?'s':'')+' saved');['dFrom','dTo','dLoc','dNote'].forEach(function(i){$(i).value=''});loadSchedule()}).catch(function(e){toast(e.message,1)})};
 $('dList').addEventListener('click',function(e){var d=e.target.getAttribute('data-ddel');if(d)api('DELETE','/api/admin/schedule/days/'+d).then(loadSchedule)});
+
+// ---------- checklists ----------
+var CK=[],CKID=null,CKEDIT=false;
+function loadChecklists(){api('GET','/api/admin/checklists').then(function(j){CK=j.lists;drawCk()})}
+function curList(){var l=CK.filter(function(x){return x.id===CKID})[0];if(!l){l=CK[0];CKID=l?l.id:null}return l}
+function drawCk(){
+  var l=curList();
+  $('ckChips').innerHTML=CK.map(function(x){var d=x.items.filter(function(i){return i.checked}).length;return'<button data-ck="'+x.id+'" aria-pressed="'+(x.id===CKID)+'">'+esc(x.name)+' <span class="n">'+d+'/'+x.items.length+'</span></button>'}).join('');
+  if(!l){$('ckBody').innerHTML='<div class="empty">No lists yet. Make one below.</div>';return}
+  var done=l.items.filter(function(i){return i.checked}).length,total=l.items.length;
+  var h='<div class="row" style="justify-content:space-between"><b style="font-size:19px">'+esc(l.name)+'</b><span class="muted">'+done+' of '+total+' packed</span></div><div class="ck-progress"><i style="width:'+(total?Math.round(done/total*100):0)+'%"></i></div>';
+  if(!total)h+='<div class="empty">This list is empty. Add items below, or paste your whole printed list at once.</div>';
+  else{
+    var secs=[];l.items.forEach(function(i){if(secs.indexOf(i.section)<0)secs.push(i.section)});
+    h+='<div class="ck-list'+(CKEDIT?' editing':'')+'">';
+    secs.forEach(function(s){
+      if(s)h+='<div class="ck-sec">'+esc(s)+'</div>';
+      l.items.filter(function(i){return i.section===s}).forEach(function(i){
+        h+='<div class="ck-item'+(i.checked?' on':'')+'" data-i="'+i.id+'" role="checkbox" aria-checked="'+(!!i.checked)+'" tabindex="0"><span class="ck-bub"></span><span class="ck-text">'+esc(i.text)+'</span><span class="ck-edit"><button data-ren aria-label="Rename">✎</button><button data-del aria-label="Delete" style="color:#ff8b8b">×</button></span></div>';
+      });
+    });
+    h+='</div><div class="row" style="margin-top:14px"><button class="btn white" id="ckReset">Uncheck everything (start a new event)</button></div>';
+  }
+  $('ckBody').innerHTML=h;
+  $('ckSections').innerHTML=l.items.map(function(i){return i.section}).filter(function(s,k,a){return s&&a.indexOf(s)===k}).map(function(s){return'<option value="'+esc(s)+'">'}).join('');
+  $('ckEditBtn').textContent=CKEDIT?'Done editing':'Edit list';
+  var r=$('ckReset');if(r)r.onclick=function(){if(confirm('Uncheck everything on "'+l.name+'"?'))api('POST','/api/admin/checklists/'+l.id+'/reset').then(function(j){CK=j.lists;drawCk()})};
+}
+$('ckChips').addEventListener('click',function(e){var b=e.target.closest('[data-ck]');if(b){CKID=+b.getAttribute('data-ck');drawCk()}});
+function toggleItem(row){
+  var id=+row.getAttribute('data-i'),on=!row.classList.contains('on');
+  row.classList.toggle('on',on);row.setAttribute('aria-checked',on);
+  CK.forEach(function(l){l.items.forEach(function(i){if(i.id===id)i.checked=on?1:0})});
+  drawCkCounts();
+  api('PATCH','/api/admin/checklist-items/'+id,{checked:on}).catch(function(e){toast(e.message,1);loadChecklists()});
+}
+function drawCkCounts(){var y=scrollY;drawCk();scrollTo(0,y)}
+$('ckBody').addEventListener('click',function(e){
+  var row=e.target.closest('.ck-item');if(!row)return;var id=row.getAttribute('data-i');
+  if(e.target.hasAttribute('data-del')){if(confirm('Delete this item?'))api('DELETE','/api/admin/checklist-items/'+id).then(loadChecklists);return}
+  if(e.target.hasAttribute('data-ren')){var t=prompt('Rename item',row.querySelector('.ck-text').textContent);if(t)api('PATCH','/api/admin/checklist-items/'+id,{text:t}).then(loadChecklists);return}
+  if(!CKEDIT)toggleItem(row);
+});
+$('ckBody').addEventListener('keydown',function(e){if((e.key===' '||e.key==='Enter')&&e.target.classList.contains('ck-item')){e.preventDefault();if(!CKEDIT)toggleItem(e.target)}});
+$('ckEditBtn').onclick=function(){CKEDIT=!CKEDIT;drawCk()};
+function addItems(text,section){var l=curList();if(!l)return;return api('POST','/api/admin/checklists/'+l.id+'/items',{text:text,section:section}).then(function(j){CK=j.lists;drawCk()}).catch(function(e){toast(e.message,1)})}
+$('ckAddBtn').onclick=function(){var t=$('ckText').value;if(!t.trim())return;addItems(t,$('ckSection').value).then(function(){$('ckText').value='';$('ckText').focus()})};
+$('ckText').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('ckAddBtn').onclick()}});
+$('ckPasteBtn').onclick=function(){$('ckPasteWrap').hidden=!$('ckPasteWrap').hidden};
+$('ckPasteGo').onclick=function(){addItems($('ckPaste').value,$('ckSection').value).then(function(){$('ckPaste').value='';$('ckPasteWrap').hidden=true;toast('Added')})};
+$('ckNewBtn').onclick=function(){var n=$('ckNewName').value;if(!n.trim())return toast('Name the list first',1);api('POST','/api/admin/checklists',{name:n}).then(function(j){CK=j.lists;CKID=CK[CK.length-1].id;$('ckNewName').value='';drawCk()})};
+$('ckRename').onclick=function(){var l=curList();if(!l)return;var n=prompt('Rename list',l.name);if(n)api('POST','/api/admin/checklists',{id:l.id,name:n}).then(function(j){CK=j.lists;drawCk()})};
+$('ckDelList').onclick=function(){var l=curList();if(l&&confirm('Delete the whole "'+l.name+'" list?'))api('DELETE','/api/admin/checklists/'+l.id).then(function(j){CK=j.lists;CKID=null;drawCk()})};
+$('ckPrintBtn').onclick=function(){
+  var l=curList();if(!l)return;var secs=[];l.items.forEach(function(i){if(secs.indexOf(i.section)<0)secs.push(i.section)});
+  $('ckPrint').innerHTML='<h1>'+esc(l.name)+'</h1><div>Selena Maria Tattoos · Event: ______________________ Date: __________</div>'+secs.map(function(s){return(s?'<h2>'+esc(s)+'</h2>':'<h2>&nbsp;</h2>')+'<ul>'+l.items.filter(function(i){return i.section===s}).map(function(i){return'<li>'+esc(i.text)+'</li>'}).join('')+'</ul>'}).join('');
+  window.print();
+};
+// Keep both phones in step: refresh the open list every 10 seconds (not while editing or typing).
+setInterval(function(){if(TAB==='checklists'&&!CKEDIT&&!document.hidden&&['ckText','ckSection','ckPaste','ckNewName'].indexOf((document.activeElement||{}).id)<0)loadChecklists()},10000);
 
 // ---------- expos ----------
 var EXPOS=[];

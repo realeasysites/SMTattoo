@@ -114,7 +114,25 @@ CREATE TABLE IF NOT EXISTS days (
   note TEXT NOT NULL DEFAULT ''
 );
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS checklists (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  sort INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS checklist_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  list_id INTEGER NOT NULL REFERENCES checklists(id) ON DELETE CASCADE,
+  section TEXT NOT NULL DEFAULT '',
+  text TEXT NOT NULL,
+  checked INTEGER NOT NULL DEFAULT 0,
+  sort INTEGER NOT NULL DEFAULT 0
+);
 `);
+// Her packing lists start empty (named the way she uses them); she fills them in.
+if (!db.prepare('SELECT COUNT(*) n FROM checklists').get().n) {
+  const c = db.prepare('INSERT INTO checklists (name, sort) VALUES (?, ?)');
+  c.run('Travel / expo kit', 0); c.run('In-shop', 1);
+}
 
 // ---------- settings ----------
 const DEFAULT_HOURS = { sun: null, mon: ['11:00', '15:00'], tue: ['11:00', '15:00'], wed: ['11:00', '24:00'], thu: ['11:00', '24:00'], fri: ['11:00', '24:00'], sat: ['11:00', '24:00'] };

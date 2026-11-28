@@ -331,6 +331,43 @@ router.post('/api/admin/packages', ownerOnly, (req, res) => {
 });
 router.delete('/api/admin/packages/:id', ownerOnly, (req, res) => { db.prepare('DELETE FROM packages WHERE id = ?').run(Number(req.params.id)); res.json({ ok: true }); });
 
+// ---------- checklists (both logins: packing for events is a two-person job) ----------
+function lists() {
+  const ls = db.prepare('SELECT * FROM checklists ORDER BY sort, id').all();
+  const items = db.prepare('SELECT * FROM checklist_items ORDER BY sort, id').all();
+  return ls.map((l) => ({ ...l, items: items.filter((i) => i.list_id === l.id) }));
+}
+router.get('/api/admin/checklists', (req, res) => res.json({ lists: lists() }));
+router.post('/api/admin/checklists', (req, res) => {
+  const b = req.body || {}, name = clean(b.name, 60);
+  if (!name) return res.status(400).json({ error: 'Give the list a name.' });
+  if (b.id) db.prepare('UPDATE checklists SET name = ? WHERE id = ?').run(name, Number(b.id));
+  else db.prepare('INSERT INTO checklists (name, sort) VALUES (?, (SELECT COALESCE(MAX(sort),0)+1 FROM checklists))').run(name);
+  res.json({ ok: true, lists: lists() });
+});
+router.delete('/api/admin/checklists/:id', ownerOnly, (req, res) => { db.prepare('DELETE FROM checklists WHERE id = ?').run(Number(req.params.id)); res.json({ ok: true, lists: lists() }); });
+router.post('/api/admin/checklists/:id/reset', (req, res) => { db.prepare('UPDATE checklist_items SET checked = 0 WHERE list_id = ?').run(Number(req.params.id)); res.json({ ok: true, lists: lists() }); });
+// Add one item, or many at once (one per line; a line ending in ":" starts a new section).
+router.post('/api/admin/checklists/:id/items', (req, res) => {
+  const list = db.prepare('SELECT id FROM checklists WHERE id = ?').get(Number(req.params.id));
+  if (!list) return res.status(404).json({ error: 'List not found' });
+  let section = clean((req.body || {}).section, 60);
+  const lines = String((req.body || {}).text || '').split(/\r?\n/).map((l) => clean(l.replace(/^\s*([-*•▢☐□]|\[ ?\]|\d+[.)])\s*/, ''), 120)).filter(Boolean).slice(0, 200);
+  if (!lines.length) return res.status(400).json({ error: 'Type an item first.' });
+  let sort = db.prepare('SELECT COALESCE(MAX(sort),0) m FROM checklist_items WHERE list_id = ?').get(list.id).m;
+  const ins = db.prepare('INSERT INTO checklist_items (list_id, section, text, sort) VALUES (?, ?, ?, ?)');
+  db.transaction(() => { for (const l of lines) { if (/:$/.test(l) && lines.length > 1) { section = l.slice(0, -1).trim(); continue; } ins.run(list.id, section, l, ++sort); } })();
+  res.json({ ok: true, lists: lists() });
+});
+router.patch('/api/admin/checklist-items/:id', (req, res) => {
+  const b = req.body || {}, id = Number(req.params.id);
+  if (b.checked !== undefined) db.prepare('UPDATE checklist_items SET checked = ? WHERE id = ?').run(b.checked ? 1 : 0, id);
+  if (b.text !== undefined && clean(b.text, 120)) db.prepare('UPDATE checklist_items SET text = ? WHERE id = ?').run(clean(b.text, 120), id);
+  if (b.section !== undefined) db.prepare('UPDATE checklist_items SET section = ? WHERE id = ?').run(clean(b.section, 60), id);
+  res.json({ ok: true });
+});
+router.delete('/api/admin/checklist-items/:id', (req, res) => { db.prepare('DELETE FROM checklist_items WHERE id = ?').run(Number(req.params.id)); res.json({ ok: true }); });
+
 // ---------- settings ----------
 const EDITABLE = { booking_open: 1, closed_message: 300, announcement: 200, studio_name: 80, studio_address: 200, lead_days: 3, max_days: 4, confirm_text: 800, aftercare_text: 1200, followup_text: 800, staff_label: 40, slot_step: 3 };
 router.get('/api/admin/settings', ownerOnly, async (req, res) => {
