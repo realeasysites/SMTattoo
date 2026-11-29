@@ -10,7 +10,7 @@ const gcal = require('../lib/gcal');
 
 const router = express.Router();
 const VIEWS = path.join(__dirname, '..', 'views', 'site');
-const V = '20261129b';
+const V = '20261129c';
 const PROD = process.env.NODE_ENV === 'production';
 const site = () => (process.env.SITE_URL || '').replace(/\/$/, '');
 

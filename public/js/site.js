@@ -69,7 +69,7 @@
       intro.classList.add('out');
       setTimeout(function () { root.classList.remove('intro-on'); try { vid.pause(); vid.removeAttribute('src'); vid.load(); } catch (e) {} }, 600);
     };
-    vid.src = '/img/intro-v2.mp4';
+    vid.src = '/img/intro-v3.mp4';
     var p = vid.play();
     if (p && p.catch) p.catch(close); // phone in low-power mode, etc.: skip straight to the site
     vid.addEventListener('ended', close);
