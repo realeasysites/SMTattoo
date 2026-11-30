@@ -560,3 +560,21 @@ a.stub-link:hover{border-color:var(--red2);background:#25090c}
 .venue-shot img{width:100%;max-height:640px;object-fit:cover;object-position:center 60%}
 .venue-shot figcaption{font-family:var(--display);font-size:12.5px;letter-spacing:.06em;color:var(--gray);padding:10px 4px 2px}
 .venue-shot figcaption span{color:var(--gold);margin-right:6px}
+
+/* real weddings gallery */
+.rw-intro{margin:-10px 0 34px;max-width:620px;color:var(--bone2)}
+.rw{margin-top:54px}
+.rw:first-of-type{margin-top:0}
+.rw-head{margin:0 0 16px;font-family:var(--serif);font-style:italic;font-weight:600;font-size:clamp(24px,2.6vw,32px)}
+.rw-head span{display:block;margin-top:4px;font-family:var(--display);font-style:normal;font-weight:500;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gray)}
+.rw-grid.row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-rows:380px;gap:12px}
+.rw-ph{display:block;padding:0;margin:0;border:1px solid var(--gold2);background:var(--ink2);cursor:zoom-in;overflow:hidden}
+.rw-ph img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.rw-ph:hover img,.rw-ph:focus-visible img{transform:scale(1.04)}
+.rw-film{margin:0 0 12px;max-width:880px;border:1px solid var(--red);background:#000}
+.rw-film video{display:block;width:100%;aspect-ratio:1084/606;object-fit:cover;background:#000}
+.rw-film figcaption{padding:8px 12px;font-family:var(--display);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gray)}
+@media (max-width:760px){
+  .rw-grid.row{grid-auto-flow:row dense;grid-template-columns:1fr 1fr;grid-template-rows:none;grid-auto-rows:180px;gap:8px}
+  .rw-grid.row .rw-ph.tall{grid-row:span 2}
+}
