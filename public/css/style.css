@@ -41,7 +41,10 @@ h1 em,h2 em,h3 em{font-family:var(--serif);font-style:italic;font-weight:600;tex
 .announce{background:var(--red);color:#fff;text-align:center;font-family:var(--display);font-weight:600;font-size:14px;letter-spacing:.08em;padding:10px 16px}
 
 /* header */
-.top{position:sticky;top:0;z-index:50;background:rgba(8,6,7,.95);backdrop-filter:blur(8px);border-bottom:2px solid var(--red)}
+.top{position:sticky;top:0;z-index:50;border-bottom:2px solid var(--red)}
+/* The blur lives on a layer behind the header, not on the header itself: a backdrop-filter on the header
+   would trap the fixed full-screen phone menu inside the 72px bar. */
+.top::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(8,6,7,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .top-in{display:flex;align-items:center;gap:24px;height:72px;width:min(1240px,100% - 40px);margin-inline:auto}
 .mark{display:flex;align-items:center;gap:12px;text-decoration:none;line-height:1}
 .mark img{width:50px;height:50px;object-fit:contain}
