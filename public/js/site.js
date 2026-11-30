@@ -59,26 +59,6 @@
   }
   if (counts.length) { tick(); setInterval(tick, 30000); }
 
-  // Homepage intro: walking up to her booth. Once per visit; tap, Skip or Esc to jump in.
-  var intro = document.getElementById('intro'), root = document.documentElement;
-  if (intro && root.classList.contains('intro-on')) {
-    var vid = document.getElementById('introVid'), closed = false;
-    var close = function () {
-      if (closed) return; closed = true;
-      try { sessionStorage.setItem('smt_intro', '1'); } catch (e) {}
-      intro.classList.add('out');
-      setTimeout(function () { root.classList.remove('intro-on'); try { vid.pause(); vid.removeAttribute('src'); vid.load(); } catch (e) {} }, 600);
-    };
-    vid.src = '/img/intro-v3.mp4';
-    var p = vid.play();
-    if (p && p.catch) p.catch(close); // phone in low-power mode, etc.: skip straight to the site
-    vid.addEventListener('ended', close);
-    vid.addEventListener('error', close);
-    intro.addEventListener('click', close);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
-    setTimeout(close, 16000);
-  } else if (intro) { intro.remove(); }
-
   [].forEach.call(document.querySelectorAll('[data-year]'), function (el) { el.textContent = new Date().getFullYear(); });
 
   // Booth video: only play when on screen, and never for people who prefer less motion.

@@ -3,13 +3,8 @@
 <head>
 {{>head}}
 <script type="application/ld+json">{{schema}}</script>
-<script>try{if(!sessionStorage.getItem('smt_intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(navigator.connection&&navigator.connection.saveData))document.documentElement.classList.add('intro-on')}catch(e){}</script>
 </head>
 <body>
-<div class="intro" id="intro" aria-label="Intro video: walking up to Selena's booth">
-  <video id="introVid" muted playsinline preload="none" poster="/img/intro-poster.jpg"></video>
-  <button type="button" class="intro-skip" id="introSkip">Skip intro ›</button>
-</div>
 {{>header}}
 <main>
 
