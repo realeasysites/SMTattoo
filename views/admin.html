@@ -216,8 +216,16 @@ th{font-size:13px;color:var(--gray);text-transform:uppercase;letter-spacing:.05e
     </div>
     <div class="panel">
       <h3 style="margin-top:0">Weekly hours</h3>
-      <p class="muted">Clients can only pick times inside these hours. Anything on your Google Calendar is blocked out automatically.</p>
+      <p class="muted">Clients can only pick times inside these hours. Anything on your Google Calendar is blocked out automatically. Change them any time and the booking page and site update right away.</p>
       <div id="hoursRows"></div>
+      <div class="alt-wrap">
+        <h4 style="margin:18px 0 6px">Every other week</h4>
+        <p class="muted" style="margin-top:0">For days that flip week to week. Tick a day and set its other-week hours.</p>
+        <div id="altRows"></div>
+        <label class="f" style="margin-top:10px">This week (and every other week after it) runs
+          <select id="altThis" data-owner-input><option value="1">the other-week hours</option><option value="0">the regular hours above</option></select></label>
+        <p class="muted" id="altPreview" style="margin-bottom:0"></p>
+      </div>
       <button class="btn red" id="saveHours" style="margin-top:12px" data-owner>Save hours</button>
     </div>
     <div class="panel">
@@ -291,16 +299,17 @@ th{font-size:13px;color:var(--gray);text-transform:uppercase;letter-spacing:.05e
   <!-- EXPOS -->
   <section data-view="expos" hidden>
     <h2>Expos &amp; events</h2>
-    <p class="muted">Upcoming dates get a live countdown. <b>Add past ones too</b> (any date that already happened): they're listed under "Been there" so people can see where you've tattooed. Expos show on the Expos page, pop-ups and events on the Events page, and both show near the bottom of the homepage.</p>
+    <p class="muted">Upcoming dates get a live countdown. <b>Add past ones too</b> (any date that already happened): they're listed under "Been there" so people can see where you've tattooed. Expos show on the Expos page, pop-ups and events on the Events page, both show near the bottom of the homepage, and past weddings show on the Weddings page.</p>
     <div class="panel">
       <h3 style="margin-top:0" id="exTitle">Add a date</h3>
       <input type="hidden" id="exId">
       <div class="grid2">
-        <label class="f">What is it?<select id="exKind"><option value="expo">Tattoo expo / convention</option><option value="event">Pop-up, flash day, guest spot or event</option></select></label>
+        <label class="f">What is it?<select id="exKind"><option value="expo">Tattoo expo / convention</option><option value="event">Pop-up, flash day, guest spot or event</option><option value="wedding">Wedding (shows once it's past)</option></select></label>
         <label class="f">Name<input type="text" id="exName" placeholder="Rochester Tattoo Expo"></label>
         <label class="f">City<input type="text" id="exCity" placeholder="Rochester, NY"></label>
         <label class="f">Starts<input type="date" id="exStart"></label>
         <label class="f">Ends (optional)<input type="date" id="exEnd"></label>
+        <label class="f">Show the date as (optional)<input type="text" id="exWhen" placeholder="2021 · or Feb 2024 if you don't know the exact day"></label>
         <label class="f">Link (optional)<input type="url" id="exLink"></label>
         <label class="f">Note (optional)<input type="text" id="exNote" placeholder="Booth 14 · walk-ins welcome"></label>
       </div>
@@ -549,10 +558,15 @@ function loadSchedule(){
   api('GET','/api/admin/schedule').then(function(j){
     var o=owner();
     $('hoursRows').innerHTML=DAYS.map(function(d){var v=j.hours[d[0]];return'<div class="hours-row"><b>'+d[1]+'</b><label class="row" style="gap:6px"><input type="checkbox" data-open="'+d[0]+'"'+(v?' checked':'')+(o?'':' disabled')+' style="width:22px;height:22px"> Open</label><input type="time" data-from="'+d[0]+'" value="'+(v?v[0]:'11:00')+'"'+(o?'':' disabled')+'><input type="time" data-to="'+d[0]+'" value="'+(v?(v[1]==='24:00'?'23:59':v[1]):'17:00')+'"'+(o?'':' disabled')+'></div>'}).join('');
+    var A=j.alt||{};
+    $('altRows').innerHTML=DAYS.map(function(d){var k=d[0],on=k in A,v=A[k];return'<div class="hours-row"><b>'+d[1]+'</b><label class="row" style="gap:6px"><input type="checkbox" data-alt="'+k+'"'+(on?' checked':'')+(o?'':' disabled')+' style="width:22px;height:22px"> Flips</label><input type="time" data-afrom="'+k+'" value="'+(v?v[0]:'11:00')+'"'+(o?'':' disabled')+'><input type="time" data-ato="'+k+'" value="'+(v?(v[1]==='24:00'?'23:59':v[1]):'15:00')+'"'+(o?'':' disabled')+'></div>'}).join('');
+    $('altThis').value=j.this_week_alt?'1':'0';$('altThis').disabled=!o;
+    var flips=DAYS.filter(function(d){return d[0] in A}).map(function(d){var v=A[d[0]];return d[1]+' '+(v?t12(v[0])+'–'+(v[1]==='24:00'?'midnight':t12(v[1])):'closed')});
+    $('altPreview').textContent=flips.length?('Other-week hours: '+flips.join(', ')+'. '+(j.this_week_alt?'That\'s this week.':'That\'s next week.')):'No days flip right now.';
     $('dList').innerHTML=j.days.length?j.days.map(function(d){return'<tr><td>'+nice(d.date)+'</td><td>'+(d.closed?'<b>Closed</b>':'Away: '+esc(d.location))+(d.note?' · '+esc(d.note):'')+'</td><td>'+(o?'<button class="btn ghost sm" data-ddel="'+d.date+'">Remove</button>':'')+'</td></tr>'}).join(''):'<tr><td colspan="3" class="muted">No days blocked.</td></tr>';
   });
 }
-$('saveHours').onclick=function(){var b={};DAYS.forEach(function(d){var k=d[0];if(document.querySelector('[data-open='+k+']').checked){var to=document.querySelector('[data-to='+k+']').value;b[k]=[document.querySelector('[data-from='+k+']').value,to==='23:59'?'24:00':to]}else b[k]=null});api('PUT','/api/admin/schedule/hours',b).then(function(){toast('Hours saved')}).catch(function(e){toast(e.message,1)})};
+$('saveHours').onclick=function(){var b={};DAYS.forEach(function(d){var k=d[0];if(document.querySelector('[data-open='+k+']').checked){var to=document.querySelector('[data-to='+k+']').value;b[k]=[document.querySelector('[data-from='+k+']').value,to==='23:59'?'24:00':to]}else b[k]=null});b.alt={};DAYS.forEach(function(d){var k=d[0];if(document.querySelector('[data-alt='+k+']').checked){var to=document.querySelector('[data-ato='+k+']').value;b.alt[k]=[document.querySelector('[data-afrom='+k+']').value,to==='23:59'?'24:00':to]}});b.this_week_alt=$('altThis').value==='1';api('PUT','/api/admin/schedule/hours',b).then(function(){toast('Hours saved');loadSchedule()}).catch(function(e){toast(e.message,1)})};
 $('dType').onchange=function(){$('dLocWrap').hidden=this.value!=='away'};
 $('dSave').onclick=function(){api('PUT','/api/admin/schedule/days',{date:$('dFrom').value,until:$('dTo').value,closed:$('dType').value==='closed',location:$('dLoc').value,note:$('dNote').value}).then(function(j){toast(j.count+' day'+(j.count>1?'s':'')+' saved');['dFrom','dTo','dLoc','dNote'].forEach(function(i){$(i).value=''});loadSchedule()}).catch(function(e){toast(e.message,1)})};
 $('dList').addEventListener('click',function(e){var d=e.target.getAttribute('data-ddel');if(d)api('DELETE','/api/admin/schedule/days/'+d).then(loadSchedule)});
@@ -649,10 +663,10 @@ setInterval(function(){if(TAB==='line'&&!document.hidden)loadLine()},10000);
 
 // ---------- expos ----------
 var EXPOS=[];
-function loadExpos(){api('GET','/api/admin/expos').then(function(j){EXPOS=j.expos;$('exList').innerHTML=EXPOS.length?EXPOS.map(function(e){return'<tr><td><b>'+esc(e.name)+'</b><div class="muted">'+esc(e.city)+'</div></td><td>'+(e.kind==='event'?'Pop-up / event':'Expo')+'</td><td>'+nice(e.start_date)+(e.end_date&&e.end_date!==e.start_date?' – '+nice(e.end_date):'')+'</td><td class="row"><button class="btn ghost sm" data-exe="'+e.id+'">Edit</button><button class="btn danger sm" data-exd="'+e.id+'">Delete</button></td></tr>'}).join(''):'<tr><td colspan="4" class="muted">Nothing yet. Add your next expo or pop-up above and it shows on the site with a countdown.</td></tr>'})}
-function exFill(e){e=e||{};$('exId').value=e.id||'';$('exKind').value=e.kind||'expo';$('exName').value=e.name||'';$('exCity').value=e.city||'';$('exStart').value=e.start_date||'';$('exEnd').value=e.end_date||'';$('exLink').value=e.link||'';$('exNote').value=e.note||'';$('exTitle').textContent=e.id?'Edit':'Add a date'}
+function loadExpos(){api('GET','/api/admin/expos').then(function(j){EXPOS=j.expos;$('exList').innerHTML=EXPOS.length?EXPOS.map(function(e){return'<tr><td><b>'+esc(e.name)+'</b><div class="muted">'+esc(e.city)+'</div></td><td>'+({event:'Pop-up / event',wedding:'Wedding'}[e.kind]||'Expo')+'</td><td>'+(e.when_label?esc(e.when_label):nice(e.start_date)+(e.end_date&&e.end_date!==e.start_date?' – '+nice(e.end_date):''))+'</td><td class="row"><button class="btn ghost sm" data-exe="'+e.id+'">Edit</button><button class="btn danger sm" data-exd="'+e.id+'">Delete</button></td></tr>'}).join(''):'<tr><td colspan="4" class="muted">Nothing yet. Add your next expo or pop-up above and it shows on the site with a countdown.</td></tr>'})}
+function exFill(e){e=e||{};$('exId').value=e.id||'';$('exKind').value=e.kind||'expo';$('exName').value=e.name||'';$('exCity').value=e.city||'';$('exStart').value=e.start_date||'';$('exEnd').value=e.end_date||'';$('exLink').value=e.link||'';$('exNote').value=e.note||'';$('exWhen').value=e.when_label||'';$('exTitle').textContent=e.id?'Edit':'Add a date'}
 $('exClear').onclick=function(){exFill()};
-$('exSave').onclick=function(){api('POST','/api/admin/expos',{id:$('exId').value,kind:$('exKind').value,name:$('exName').value,city:$('exCity').value,start_date:$('exStart').value,end_date:$('exEnd').value,link:$('exLink').value,note:$('exNote').value}).then(function(){toast('Saved');exFill();loadExpos()}).catch(function(e){toast(e.message,1)})};
+$('exSave').onclick=function(){api('POST','/api/admin/expos',{id:$('exId').value,kind:$('exKind').value,name:$('exName').value,city:$('exCity').value,start_date:$('exStart').value,end_date:$('exEnd').value,link:$('exLink').value,note:$('exNote').value,when_label:$('exWhen').value}).then(function(){toast('Saved');exFill();loadExpos()}).catch(function(e){toast(e.message,1)})};
 $('exList').addEventListener('click',function(e){var id=e.target.getAttribute('data-exe');if(id){exFill(EXPOS.filter(function(x){return x.id==id})[0]);scrollTo(0,0)}id=e.target.getAttribute('data-exd');if(id&&confirm('Delete this expo?'))api('DELETE','/api/admin/expos/'+id).then(loadExpos)});
 
 // ---------- prices ----------

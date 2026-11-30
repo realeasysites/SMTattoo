@@ -176,7 +176,10 @@ a.chip:hover{background:var(--bone);color:var(--ink)}
 
 /* about: stamp + bio */
 .proof{padding:20px 0 120px}
-.proof-in{display:grid;grid-template-columns:auto 1fr;gap:70px;align-items:center}
+.proof-in{display:grid;grid-template-columns:minmax(0,400px) 1fr;gap:80px;align-items:center}
+.portrait{position:relative;margin:0 26px 26px 0}
+.portrait img{display:block;width:100%;height:auto;border:1px solid var(--gold2);filter:drop-shadow(12px 12px 0 var(--blood))}
+.portrait .stamp{position:absolute;right:-48px;bottom:-44px;width:150px;background:var(--ink);border-radius:50%}
 .stamp{display:block;width:230px;color:var(--gold);transform:rotate(-10deg)}
 .stamp-ring{font-family:var(--display);font-weight:700;font-size:13.5px;letter-spacing:.1em;fill:currentColor}
 .stamp-big{font-family:var(--display);font-weight:900;font-size:46px;fill:var(--red2)}
@@ -472,6 +475,8 @@ a.chip:hover{background:var(--bone);color:var(--ink)}
   .sheet-row{grid-template-columns:1fr;gap:6px;padding:18px 4px}
   .names{columns:1}
   .stamp{width:180px}
+  .portrait{max-width:380px}
+  .portrait .stamp{width:118px;right:-22px;bottom:-30px}
   .artist.has-photo{grid-template-columns:1fr}
   .artist-photo{max-width:240px}
   .order{padding:40px 0 70px}

@@ -4,13 +4,13 @@
 const path = require('path');
 const fs = require('fs');
 const express = require('express');
-const { db, DATA_DIR, getSettings, getHours } = require('../db');
+const { db, DATA_DIR, getSettings, getHours, getAltHours } = require('../db');
 const { esc } = require('../lib/util');
 const gcal = require('../lib/gcal');
 
 const router = express.Router();
 const VIEWS = path.join(__dirname, '..', 'views', 'site');
-const V = '20261130b';
+const V = '20261130d';
 const PROD = process.env.NODE_ENV === 'production';
 const site = () => (process.env.SITE_URL || '').replace(/\/$/, '');
 
@@ -45,27 +45,36 @@ function t12(hm) {
   return `${((h + 11) % 12) + 1}${m ? ':' + String(m).padStart(2, '0') : ''}${h < 12 ? 'am' : 'pm'}`;
 }
 function hoursShort() {
-  const h = getHours();
+  const h = getHours(), alt = getAltHours();
   const order = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-  const groups = [];
+  const span = (v) => v ? `${t12(v[0])}–${t12(v[1])}` : 'closed';
+  // "Mon–Wed" for a run of 3+, otherwise "Wed & Fri".
+  const days = (list) => {
+    const idx = list.map((d) => order.indexOf(d));
+    const run = idx.length >= 3 && idx.every((v, i) => !i || v === idx[i - 1] + 1);
+    return run ? `${DAYN[list[0]]}–${DAYN[list[list.length - 1]]}` : list.map((d) => DAYN[d]).join(' & ');
+  };
+  const sets = new Map();
   for (const d of order) {
-    const key = h[d] ? h[d].join('-') : 'closed';
-    const last = groups[groups.length - 1];
-    if (last && last.key === key) last.days.push(d); else groups.push({ key, days: [d], v: h[d] });
+    if (d in alt) { const k = 'flip|' + span(h[d]) + '|' + span(alt[d]); if (h[d] || alt[d]) sets.set(k, (sets.get(k) || []).concat(d)); continue; }
+    if (!h[d]) continue;
+    const k = 'fixed|' + span(h[d]); sets.set(k, (sets.get(k) || []).concat(d));
   }
-  return groups.filter((g) => g.v).map((g) => `${DAYN[g.days[0]]}${g.days.length > 1 ? '–' + DAYN[g.days[g.days.length - 1]] : ''} ${t12(g.v[0])}–${t12(g.v[1])}`).join(' · ');
+  // Days that flip every other week read like "Thu & Sat 11am–midnight or 11am–3pm (alternating weeks)".
+  return [...sets.entries()].map(([k, list]) => { const [type, a, b] = k.split('|'); return type === 'flip' ? `${days(list)} ${a} or ${b} (alternating weeks)` : `${days(list)} ${a}`; }).join(' · ');
 }
 function fmtDate(d, opts = { month: 'short', day: 'numeric', year: 'numeric' }) {
   return new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { ...opts, timeZone: 'UTC' });
 }
 function expoRange(e) {
+  if (e.when_label) return e.when_label;
   if (!e.end_date || e.end_date === e.start_date) return fmtDate(e.start_date);
   const a = fmtDate(e.start_date, { month: 'short', day: 'numeric' });
   return `${a} – ${fmtDate(e.end_date)}`;
 }
 // "expo" = tattoo expos/conventions, "event" = pop-ups, guest spots, flash days and other appearances.
-const upcomingExpos = (kind) => db.prepare(`SELECT * FROM expos WHERE COALESCE(end_date, start_date) >= ? ${kind ? 'AND kind = ?' : ''} ORDER BY start_date`).all(...[gcal.todayLocal()].concat(kind ? [kind] : []));
-const pastExpos = (kind) => db.prepare(`SELECT * FROM expos WHERE COALESCE(end_date, start_date) < ? ${kind ? 'AND kind = ?' : ''} ORDER BY start_date DESC`).all(...[gcal.todayLocal()].concat(kind ? [kind] : []));
+const upcomingExpos = (kind) => db.prepare(`SELECT * FROM expos WHERE COALESCE(end_date, start_date) >= ? ${kind ? 'AND kind = ?' : "AND kind != 'wedding'"} ORDER BY start_date`).all(...[gcal.todayLocal()].concat(kind ? [kind] : []));
+const pastExpos = (kind) => db.prepare(`SELECT * FROM expos WHERE COALESCE(end_date, start_date) < ? ${kind ? 'AND kind = ?' : "AND kind != 'wedding'"} ORDER BY start_date DESC`).all(...[gcal.todayLocal()].concat(kind ? [kind] : []));
 function countCard(e, compact) {
   return `<div class="expo${compact ? ' compact' : ''}"><span class="when">${esc(expoRange(e))}${e.city ? ' · ' + esc(e.city) : ''}</span><h3>${esc(e.name)}</h3>${e.note ? `<p style="margin:0;color:var(--bone2)">${esc(e.note)}</p>` : ''}<div class="count" data-count="${esc(e.start_date)}"><div><b>–</b><small>Days</small></div><div><b>–</b><small>Hours</small></div><div><b>–</b><small>Min</small></div></div>${e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener">Details ›</a>` : ''}</div>`;
 }
@@ -140,7 +149,8 @@ const packOptions = (kind) => db.prepare('SELECT name, price FROM packages WHERE
 router.get('/weddings', (req, res) => send(res, render('weddings', {
   path: '/weddings', title: 'Wedding Tattoo Experience | Selena Maria Tattoos, Rochester NY',
   desc: 'A tattoo artist at your wedding: custom wedding flash, flat-rate packages paid by the couple, and a newlywed gift. Rochester, NY and beyond.',
-  wedding_packages: packCards('wedding'), wedding_options: packOptions('wedding')
+  wedding_packages: packCards('wedding'), wedding_options: packOptions('wedding'),
+  weddings_past: pastList(pastExpos('wedding'), 'Weddings I\'ve tattooed')
 })));
 router.get('/events', (req, res) => send(res, render('events', {
   path: '/events', title: 'Tattoo Events for Distilleries & Businesses | Selena Maria Tattoos',

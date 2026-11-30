@@ -3,7 +3,7 @@
 const path = require('path');
 const fs = require('fs');
 const express = require('express');
-const { db, DATA_DIR, getSettings, setSetting, getHours } = require('../db');
+const { db, DATA_DIR, getSettings, setSetting, getHours, getAltHours, isAltWeek } = require('../db');
 const { roleForPassword, roleOf, setSession, clearSession, requireLogin, ownerOnly } = require('../lib/auth');
 const gcal = require('../lib/gcal');
 const slots = require('../lib/slots');
@@ -266,19 +266,19 @@ router.delete('/api/admin/gallery/:id', ownerOnly, (req, res) => {
 router.get('/api/admin/expos', (req, res) => res.json({ expos: db.prepare('SELECT * FROM expos ORDER BY start_date DESC').all() }));
 router.post('/api/admin/expos', ownerOnly, (req, res) => {
   const b = req.body || {};
-  const e = { kind: b.kind === 'event' ? 'event' : 'expo', name: clean(b.name, 100), city: clean(b.city, 80), start_date: clean(b.start_date, 10), end_date: clean(b.end_date, 10) || null, link: clean(b.link, 300), note: clean(b.note, 200) };
+  const e = { kind: ['event', 'wedding'].includes(b.kind) ? b.kind : 'expo', name: clean(b.name, 100), city: clean(b.city, 80), start_date: clean(b.start_date, 10), end_date: clean(b.end_date, 10) || null, link: clean(b.link, 300), note: clean(b.note, 200), when_label: clean(b.when_label, 40) };
   if (!e.name || !isDate(e.start_date)) return res.status(400).json({ error: 'Name and start date, please.' });
   if (e.end_date && !isDate(e.end_date)) e.end_date = null;
   if (e.link && !/^https?:\/\//i.test(e.link)) e.link = 'https://' + e.link;
-  if (b.id) db.prepare('UPDATE expos SET kind=@kind, name=@name, city=@city, start_date=@start_date, end_date=@end_date, link=@link, note=@note WHERE id=@id').run({ ...e, id: Number(b.id) });
-  else db.prepare('INSERT INTO expos (kind, name, city, start_date, end_date, link, note) VALUES (@kind, @name, @city, @start_date, @end_date, @link, @note)').run(e);
+  if (b.id) db.prepare('UPDATE expos SET kind=@kind, name=@name, city=@city, start_date=@start_date, end_date=@end_date, link=@link, note=@note, when_label=@when_label WHERE id=@id').run({ ...e, id: Number(b.id) });
+  else db.prepare('INSERT INTO expos (kind, name, city, start_date, end_date, link, note, when_label) VALUES (@kind, @name, @city, @start_date, @end_date, @link, @note, @when_label)').run(e);
   res.json({ ok: true });
 });
 router.delete('/api/admin/expos/:id', ownerOnly, (req, res) => { db.prepare('DELETE FROM expos WHERE id = ?').run(Number(req.params.id)); res.json({ ok: true }); });
 
 // ---------- schedule: weekly hours, blocked days, away days ----------
 router.get('/api/admin/schedule', (req, res) => {
-  res.json({ hours: getHours(), days: db.prepare("SELECT * FROM days WHERE date >= date('now','-1 day') ORDER BY date").all() });
+  res.json({ hours: getHours(), alt: getAltHours(), this_week_alt: isAltWeek(gcal.todayLocal()), days: db.prepare("SELECT * FROM days WHERE date >= date('now','-1 day') ORDER BY date").all() });
 });
 router.put('/api/admin/schedule/hours', ownerOnly, (req, res) => {
   const out = {};
@@ -289,8 +289,22 @@ router.put('/api/admin/schedule/hours', ownerOnly, (req, res) => {
     if (!Array.isArray(v) || !ok(v[0]) || !ok(v[1]) || v[0] >= v[1]) return res.status(400).json({ error: `Check the hours for ${k.toUpperCase()}.` });
     out[k] = [v[0], v[1]];
   }
+  // Every-other-week hours: { thu: ['11:00','15:00'] } or { sat: null } (closed on the other week).
+  const alt = {}, ok = (t) => /^([01]\d|2[0-3]):[0-5]\d$|^24:00$/.test(t), b = req.body || {};
+  for (const [k, v] of Object.entries(b.alt || {})) {
+    if (!['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].includes(k)) continue;
+    if (v === null) { alt[k] = null; continue; }
+    if (!Array.isArray(v) || !ok(v[0]) || !ok(v[1]) || v[0] >= v[1]) return res.status(400).json({ error: `Check the other-week hours for ${k.toUpperCase()}.` });
+    alt[k] = [v[0], v[1]];
+  }
   setSetting('hours', JSON.stringify(out));
-  res.json({ ok: true, hours: out });
+  setSetting('hours_alt', JSON.stringify(alt));
+  // "This week runs the other-week hours": anchor on this week's Monday, or on next week's.
+  if (typeof b.this_week_alt === 'boolean') {
+    const t = new Date(gcal.todayLocal() + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - ((t.getUTCDay() + 6) % 7) + (b.this_week_alt ? 0 : 7));
+    setSetting('alt_anchor', t.toISOString().slice(0, 10));
+  }
+  res.json({ ok: true, hours: out, alt, this_week_alt: isAltWeek(gcal.todayLocal()) });
 });
 router.put('/api/admin/schedule/days', ownerOnly, (req, res) => {
   const b = req.body || {};

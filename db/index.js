@@ -148,7 +148,11 @@ const DEFAULTS = {
   staff_label: 'Studio manager',
   line_open: '0',
   line_event: '',
-  line_turn_text: 'Hi {first}! It\'s your turn to get tattooed. Come on over to the booth. - Selena'
+  line_turn_text: 'Hi {first}! It\'s your turn to get tattooed. Come on over to the booth. - Selena',
+  // Every-other-week hours (her daughter's school schedule). A day listed here swaps to these hours
+  // on "other" weeks. alt_anchor is the Monday of any week that runs the other-week hours.
+  hours_alt: JSON.stringify({ thu: ['11:00', '15:00'], sat: ['11:00', '15:00'] }),
+  alt_anchor: '2026-11-30'
 };
 function getSettings() {
   const out = { ...DEFAULTS };
@@ -160,6 +164,25 @@ function setSetting(key, value) {
 }
 function getHours() {
   try { return { ...DEFAULT_HOURS, ...JSON.parse(getSettings().hours) }; } catch (e) { return DEFAULT_HOURS; }
+}
+function getAltHours() {
+  try { const o = JSON.parse(getSettings().hours_alt) || {}; return o; } catch (e) { return {}; }
+}
+// Is this date in an "other" week? Weeks run Monday to Sunday.
+function isAltWeek(date) {
+  const monday = (d) => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - ((t.getUTCDay() + 6) % 7)); return t; };
+  const a = getSettings().alt_anchor;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(a || '')) return false;
+  const weeks = Math.round((monday(date) - monday(a)) / (7 * 864e5));
+  return ((weeks % 2) + 2) % 2 === 0;
+}
+const WD = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+// The hours that actually apply on one date: null = closed.
+function hoursOn(date) {
+  const day = WD[new Date(date + 'T12:00:00Z').getUTCDay()];
+  const alt = getAltHours();
+  if (day in alt && isAltWeek(date)) return alt[day];
+  return getHours()[day];
 }
 
 // ---------- first-run content (from her GlossGenius menu + her own proposal) ----------
@@ -278,4 +301,34 @@ if (getSettingsRaw('seeded_lists') !== '1') {
   })();
 }
 
-module.exports = { db, DATA_DIR, getSettings, setSetting, getHours, DEFAULT_HOURS };
+// ---------- her track record: past expos, events and weddings (loaded once; hers to edit after) ----------
+if (!cols('expos').includes('when_label')) db.exec("ALTER TABLE expos ADD COLUMN when_label TEXT NOT NULL DEFAULT ''"); // e.g. "2021" when the exact dates aren't known
+if (getSettingsRaw('seeded_history') !== '1') {
+  const ins = db.prepare('INSERT INTO expos (kind, name, city, start_date, end_date, when_label) VALUES (?,?,?,?,?,?)');
+  const has = db.prepare('SELECT 1 FROM expos WHERE kind = ? AND name = ? AND substr(start_date,1,4) = ?');
+  const rows = [
+    ['expo', 'Atlantic City Tattoo Expo', 'Atlantic City, NJ', '2020-06-30', null, '2020'],
+    ['expo', 'Atlantic City Tattoo Expo', 'Atlantic City, NJ', '2021-06-30', null, '2021'],
+    ['expo', 'Saratoga Tattoo Expo', 'Saratoga Springs, NY', '2023-04-14', '2023-04-16', ''],
+    ['expo', 'Flower City Winter Tattoo Expo', 'Rochester, NY', '2024-11-15', null, '2024'],
+    ['expo', 'Flower City Summer Expo', 'Rochester, NY', '2025-07-18', '2025-07-20', ''],
+    ['expo', 'Saratoga Tattoo Expo', 'Saratoga Springs, NY', '2026-04-24', '2026-04-26', ''],
+    ['expo', 'Villain Arts Syracuse Tattoo Expo', 'Syracuse, NY', '2026-09-18', '2026-09-20', ''],
+    ['expo', 'Flower City Winter Tattoo Expo', 'Rochester, NY', '2026-11-20', '2026-11-22', ''],
+  ];
+  rows.push(
+    ['event', 'Branca Midtown · Galentine\'s Day', 'Tower280, Rochester, NY', '2024-02-13', null, 'Feb 2024'],
+    ['event', 'Branca Midtown · "A Tiny Bit Older"', 'Tower280, Rochester, NY', '2025-06-30', null, '2025'],
+    ['event', 'Black Sheep Distillery · Christmas Party', 'Prattsburgh, NY', '2025-12-15', null, 'Dec 2025'],
+    ['event', 'Black Sheep Distillery · Valentine\'s Day', 'Prattsburgh, NY', '2026-02-14', null, 'Feb 2026'],
+    ['event', 'Black Sheep Distillery · Friendsgiving', 'Prattsburgh, NY', '2026-11-15', null, 'Nov 2026'],
+    ['wedding', 'Wren\'s Roost', 'Naples, NY', '2024-06-30', null, '2024'],
+    ['wedding', 'Cobblestone Wedding Barn', 'Scottsville, NY', '2025-06-30', null, '2025']
+  );
+  db.transaction(() => {
+    for (const r of rows) if (!has.get(r[0], r[1], r[3].slice(0, 4))) ins.run(...r);
+    db.prepare("INSERT INTO settings (key, value) VALUES ('seeded_history', '1') ON CONFLICT(key) DO UPDATE SET value = '1'").run();
+  })();
+}
+
+module.exports = { db, DATA_DIR, getSettings, setSetting, getHours, getAltHours, isAltWeek, hoursOn, DEFAULT_HOURS };
