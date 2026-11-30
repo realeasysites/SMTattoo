@@ -59,6 +59,19 @@
   }
   if (counts.length) { tick(); setInterval(tick, 30000); }
 
+  // Hero background loop: skipped for reduced motion and data saver (the still frame shows instead).
+  var hv = document.getElementById('heroVid');
+  if (hv) {
+    var calm = false;
+    try { calm = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData); } catch (e) {}
+    if (!calm) {
+      hv.src = window.innerWidth > 900 ? hv.dataset.srcLg : hv.dataset.srcSm;
+      hv.addEventListener('playing', function () { hv.classList.add('on'); });
+      var pr = hv.play(); if (pr && pr.catch) pr.catch(function () {});
+      document.addEventListener('visibilitychange', function () { if (document.hidden) hv.pause(); else { var q = hv.play(); if (q && q.catch) q.catch(function () {}); } });
+    }
+  }
+
   [].forEach.call(document.querySelectorAll('[data-year]'), function (el) { el.textContent = new Date().getFullYear(); });
 
   // Booth video: only play when on screen, and never for people who prefer less motion.
