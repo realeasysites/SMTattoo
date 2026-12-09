@@ -173,6 +173,37 @@
 
   form.addEventListener('change', function () { if (msg.textContent) msg.textContent = ''; });
 
+  // ---------- bottom bar on this page = "Send request" (it used to reload /book and wipe the form) ----------
+  var dockGo = document.querySelector('.dock-go');
+  if (dockGo) {
+    dockGo.textContent = 'Send request';
+    dockGo.setAttribute('href', '#book');
+    dockGo.addEventListener('click', function (e) {
+      e.preventDefault();
+      if ($('formBody').hidden) return;
+      if (form.requestSubmit) form.requestSubmit(); else btn.click();
+    });
+  }
+
+  // ---------- keep typed answers if the page reloads or they tap away and come back ----------
+  var DRAFT = 'smt_book_draft', KEEP = ['placement', 'size', 'idea', 'first_name', 'last_name', 'phone', 'email', 'alt_times'];
+  function saveDraft() {
+    try {
+      var d = {}; KEEP.forEach(function (k) { if (form[k]) d[k] = form[k].value; });
+      var c = form.querySelector('[name=color]:checked'); if (c) d.color = c.value;
+      sessionStorage.setItem(DRAFT, JSON.stringify(d));
+    } catch (e) {}
+  }
+  try {
+    var d0 = JSON.parse(sessionStorage.getItem(DRAFT) || 'null');
+    if (d0) {
+      KEEP.forEach(function (k) { if (form[k] && d0[k] && !form[k].value) form[k].value = d0[k]; });
+      if (d0.color) { var r = form.querySelector('[name=color][value="' + String(d0.color).replace(/"/g, '') + '"]'); if (r) r.checked = true; }
+    }
+  } catch (e) {}
+  form.addEventListener('input', saveDraft);
+  form.addEventListener('change', saveDraft);
+
   // ---------- send ----------
   function fail(text, el) { msg.textContent = text; if (el) { el.focus(); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } return false; }
   form.addEventListener('submit', function (e) {
@@ -209,6 +240,8 @@
           throw new Error(res.j.error || 'Something went wrong.');
         }
         $('formBody').hidden = true;
+        try { sessionStorage.removeItem(DRAFT); } catch (e) {}
+        if (dockGo) dockGo.hidden = true;
         $('doneCode').textContent = res.j.code; $('donePhone').textContent = res.j.phone;
         $('doneBox').hidden = false; $('doneBox').focus();
         $('book').scrollIntoView({ behavior: 'smooth', block: 'start' });

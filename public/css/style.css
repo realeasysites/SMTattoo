@@ -502,6 +502,7 @@ a.chip:hover{background:var(--bone);color:var(--ink)}
   .dock a{min-height:64px;display:flex;align-items:center;justify-content:center;color:var(--bone);text-decoration:none;font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.12em;text-transform:uppercase}
   .dock a+a{border-left:1px solid var(--line)}
   .dock .dock-go{background:var(--red);color:#fff}
+  .dock:has(.dock-go[hidden]){grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
