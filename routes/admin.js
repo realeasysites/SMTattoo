@@ -173,7 +173,7 @@ router.post('/api/admin/projects/:id/schedule', ownerOnly, async (req, res) => {
   // Double-booking check against other scheduled appointments (her own calendar blocks are her call).
   const clash = db.prepare("SELECT code, first_name, appt_start, minutes FROM projects WHERE stage = 'scheduled' AND id != ? AND substr(appt_start,1,10) = ?").all(p.id, b.date)
     .find((o) => { const a = slots.toMin(o.appt_start.slice(11)), s = slots.toMin(b.time); return a < s + minutes && s < a + o.minutes; });
-  if (clash && !b.force) return res.status(409).json({ error: `That overlaps ${clash.first_name}'s appointment (${clash.code}). Book it anyway?`, clash: true });
+  if (clash && !b.force) return res.status(409).json({ error: `That overlaps ${clash.first_name} ${clash.last_name || ''}'s appointment. Book it anyway?`, clash: true });
   let eventId = p.gcal_event_id;
   try { eventId = await gcal.upsertEvent({ ...p, location }, start, minutes); }
   catch (e) { return res.status(502).json({ error: 'Google Calendar didn\'t take it: ' + e.message + '. Nothing was changed.' }); }

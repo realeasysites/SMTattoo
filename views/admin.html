@@ -430,7 +430,7 @@ function loadProjects(){
 }
 function card(p){
   var when=p.stage==='scheduled'?p.when:(p.pref_date?'Wants '+nice(p.pref_date)+' '+t12(p.pref_time):(p.alt_times?'Flexible':''));
-  return '<div class="card" data-id="'+p.id+'" tabindex="0" role="button"><div><b>'+esc(p.first_name+' '+p.last_name)+'</b><span class="badge '+p.stage+'">'+STAGE_LABEL[p.stage]+'</span><div class="sub">'+esc(p.service_name||'')+(p.placement?' · '+esc(p.placement):'')+' · '+esc(p.code)+' · '+ago(p.created_at)+(p.files.length?' · 📷 '+p.files.length:'')+'</div></div><div class="when">'+esc(when)+'</div></div>';
+  return '<div class="card" data-id="'+p.id+'" tabindex="0" role="button"><div><b>'+esc(p.first_name+' '+p.last_name)+'</b><span class="badge '+p.stage+'">'+STAGE_LABEL[p.stage]+'</span><div class="sub">'+esc(p.service_name||'')+(p.placement?' · '+esc(p.placement):'')+' · '+ago(p.created_at)+(p.files.length?' · 📷 '+p.files.length:'')+'</div></div><div class="when">'+esc(when)+'</div></div>';
 }
 $('pList').addEventListener('click',function(e){var c=e.target.closest('.card');if(c)openProject(+c.getAttribute('data-id'))});
 $('pList').addEventListener('keydown',function(e){if(e.key==='Enter'){var c=e.target.closest('.card');if(c)openProject(+c.getAttribute('data-id'))}});
@@ -454,7 +454,7 @@ function openProject(id){
 function draw(p,past){
   var o=owner(),stages=['requested','design','approved','completed','healing','done'];
   var h='<button class="close" aria-label="Close">×</button>';
-  h+='<h2 style="margin-top:4px">'+esc(p.first_name+' '+p.last_name)+'</h2><div class="muted">'+esc(p.code)+' · '+STAGE_LABEL[p.stage]+' · came in '+ago(p.created_at)+(p.source==='staff'?' · added by hand':'')+'</div>';
+  h+='<h2 style="margin-top:4px">'+esc(p.first_name+' '+p.last_name)+'</h2><div class="muted">'+STAGE_LABEL[p.stage]+' · came in '+ago(p.created_at)+(p.source==='staff'?' · added by hand':'')+'</div>';
   if(o&&p.phone){
     h+='<div class="row" style="margin:14px 0"><a class="btn red" href="'+sms(p.phone,'Hi '+p.first_name+', it\'s Selena from Selena Maria Tattoos! ')+'">Text '+esc(p.first_name)+'</a><a class="btn ghost" href="tel:+1'+p.phone+'">Call '+esc(p.phone_fmt)+'</a></div>';
   }
@@ -473,7 +473,7 @@ function draw(p,past){
   if(o&&p.phone&&['completed','healing','done'].indexOf(p.stage)>-1){
     h+='<div class="row" style="margin-top:12px"><a class="btn white sm" href="'+sms(p.phone,p.texts.aftercare)+'">Send aftercare text</a><a class="btn white sm" href="'+sms(p.phone,p.texts.followup)+'" id="fuLink">Send 4-week follow-up</a>'+(p.followed_up_at?'<span class="muted">Followed up '+ago(p.followed_up_at)+'</span>':'')+'</div>';
   }
-  if(past&&past.length)h+='<h3>Past visits</h3><div class="list">'+past.map(function(x){return'<div class="card" data-hist="'+x.id+'"><div><b>'+esc(x.service_name||'Tattoo')+'</b><div class="sub">'+esc(x.code)+' · '+STAGE_LABEL[x.stage]+'</div></div><div class="when">'+esc(x.appt_start?nice(x.appt_start.slice(0,10)):'')+'</div></div>'}).join('')+'</div>';
+  if(past&&past.length)h+='<h3>Past visits</h3><div class="list">'+past.map(function(x){return'<div class="card" data-hist="'+x.id+'"><div><b>'+esc(x.service_name||'Tattoo')+'</b><div class="sub">'+STAGE_LABEL[x.stage]+'</div></div><div class="when">'+esc(x.appt_start?nice(x.appt_start.slice(0,10)):'')+'</div></div>'}).join('')+'</div>';
   if(o)h+='<h3>Close it out</h3><div class="row"><button class="btn danger sm" data-stage="denied">Turn down</button><button class="btn danger sm" data-stage="cancelled">Cancel'+(p.stage==='scheduled'?' appointment':'')+'</button><button class="btn danger sm" id="pDelete">Delete for good</button></div>';
   $('sheet').innerHTML=h;$('drawer').hidden=false;document.body.style.overflow='hidden';
   if(location.hash!=='#p'+p.id)history.replaceState(null,'','#p'+p.id);

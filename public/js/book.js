@@ -242,7 +242,7 @@
         $('formBody').hidden = true;
         try { sessionStorage.removeItem(DRAFT); } catch (e) {}
         if (dockGo) dockGo.hidden = true;
-        $('doneCode').textContent = res.j.code; $('donePhone').textContent = res.j.phone;
+        $('donePhone').textContent = res.j.phone;
         $('doneBox').hidden = false; $('doneBox').focus();
         $('book').scrollIntoView({ behavior: 'smooth', block: 'start' });
       })
