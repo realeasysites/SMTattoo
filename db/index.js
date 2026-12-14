@@ -302,6 +302,8 @@ if (getSettingsRaw('seeded_lists') !== '1') {
 }
 
 // ---------- her track record: past expos, events and weddings (loaded once; hers to edit after) ----------
+// Short days / different hours on one date (e.g. a half day). '' = use the weekly hours.
+if (!cols('days').includes('open_time')) { db.exec("ALTER TABLE days ADD COLUMN open_time TEXT NOT NULL DEFAULT ''"); db.exec("ALTER TABLE days ADD COLUMN close_time TEXT NOT NULL DEFAULT ''"); }
 if (!cols('expos').includes('when_label')) db.exec("ALTER TABLE expos ADD COLUMN when_label TEXT NOT NULL DEFAULT ''"); // e.g. "2021" when the exact dates aren't known
 if (getSettingsRaw('seeded_history') !== '1') {
   const ins = db.prepare('INSERT INTO expos (kind, name, city, start_date, end_date, when_label) VALUES (?,?,?,?,?,?)');

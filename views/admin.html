@@ -230,14 +230,16 @@ th{font-size:13px;color:var(--gray);text-transform:uppercase;letter-spacing:.05e
     </div>
     <div class="panel">
       <h3 style="margin-top:0">Days off &amp; away days</h3>
-      <p class="muted">Block a day (or a stretch of days), or say where you'll be that day so clients see the right location.</p>
+      <p class="muted">Block a day (or a stretch of days), set shorter hours for a day, or say where you'll be that day so clients see the right location.</p>
       <div data-owner>
         <div class="grid3">
           <label class="f">From<input type="date" id="dFrom"></label>
           <label class="f">To (optional)<input type="date" id="dTo"></label>
-          <label class="f">What's happening<select id="dType"><option value="closed">Closed / no bookings</option><option value="away">Booking somewhere else</option></select></label>
+          <label class="f">What's happening<select id="dType"><option value="closed">Closed / no bookings</option><option value="hours">Short day / different hours</option><option value="away">Booking somewhere else</option></select></label>
         </div>
         <div class="grid2" style="margin-top:10px">
+          <label class="f dHrs" hidden>Start<input type="time" id="dOpen" step="900"></label>
+          <label class="f dHrs" hidden>End<input type="time" id="dClose" step="900"></label>
           <label class="f" id="dLocWrap" hidden>Location clients will see<input type="text" id="dLoc" placeholder="Guest spot at …, Buffalo NY"></label>
           <label class="f">Note (optional, shows to clients)<input type="text" id="dNote" placeholder="Expo weekend"></label>
         </div>
@@ -563,12 +565,12 @@ function loadSchedule(){
     $('altThis').value=j.this_week_alt?'1':'0';$('altThis').disabled=!o;
     var flips=DAYS.filter(function(d){return d[0] in A}).map(function(d){var v=A[d[0]];return d[1]+' '+(v?t12(v[0])+'–'+(v[1]==='24:00'?'midnight':t12(v[1])):'closed')});
     $('altPreview').textContent=flips.length?('Other-week hours: '+flips.join(', ')+'. '+(j.this_week_alt?'That\'s this week.':'That\'s next week.')):'No days flip right now.';
-    $('dList').innerHTML=j.days.length?j.days.map(function(d){return'<tr><td>'+nice(d.date)+'</td><td>'+(d.closed?'<b>Closed</b>':'Away: '+esc(d.location))+(d.note?' · '+esc(d.note):'')+'</td><td>'+(o?'<button class="btn ghost sm" data-ddel="'+d.date+'">Remove</button>':'')+'</td></tr>'}).join(''):'<tr><td colspan="3" class="muted">No days blocked.</td></tr>';
+    $('dList').innerHTML=j.days.length?j.days.map(function(d){return'<tr><td>'+nice(d.date)+'</td><td>'+(d.closed?'<b>Closed</b>':(d.location?'Away: '+esc(d.location):'<b>Different hours</b>')+(d.open_time?' · '+t12(d.open_time)+'–'+(d.close_time==='24:00'?'midnight':t12(d.close_time)):''))+(d.note?' · '+esc(d.note):'')+'</td><td>'+(o?'<button class="btn ghost sm" data-ddel="'+d.date+'">Remove</button>':'')+'</td></tr>'}).join(''):'<tr><td colspan="3" class="muted">No days blocked.</td></tr>';
   });
 }
 $('saveHours').onclick=function(){var b={};DAYS.forEach(function(d){var k=d[0];if(document.querySelector('[data-open='+k+']').checked){var to=document.querySelector('[data-to='+k+']').value;b[k]=[document.querySelector('[data-from='+k+']').value,to==='23:59'?'24:00':to]}else b[k]=null});b.alt={};DAYS.forEach(function(d){var k=d[0];if(document.querySelector('[data-alt='+k+']').checked){var to=document.querySelector('[data-ato='+k+']').value;b.alt[k]=[document.querySelector('[data-afrom='+k+']').value,to==='23:59'?'24:00':to]}});b.this_week_alt=$('altThis').value==='1';api('PUT','/api/admin/schedule/hours',b).then(function(){toast('Hours saved');loadSchedule()}).catch(function(e){toast(e.message,1)})};
-$('dType').onchange=function(){$('dLocWrap').hidden=this.value!=='away'};
-$('dSave').onclick=function(){api('PUT','/api/admin/schedule/days',{date:$('dFrom').value,until:$('dTo').value,closed:$('dType').value==='closed',location:$('dLoc').value,note:$('dNote').value}).then(function(j){toast(j.count+' day'+(j.count>1?'s':'')+' saved');['dFrom','dTo','dLoc','dNote'].forEach(function(i){$(i).value=''});loadSchedule()}).catch(function(e){toast(e.message,1)})};
+$('dType').onchange=function(){var v=this.value;$('dLocWrap').hidden=v!=='away';[].forEach.call(document.querySelectorAll('.dHrs'),function(el){el.hidden=v==='closed'});$('dOpen').parentNode.firstChild.textContent=v==='away'?'Start (optional)':'Start';$('dClose').parentNode.firstChild.textContent=v==='away'?'End (optional)':'End'};
+$('dSave').onclick=function(){api('PUT','/api/admin/schedule/days',{date:$('dFrom').value,until:$('dTo').value,closed:$('dType').value==='closed',type:$('dType').value,open:$('dOpen').value,close:$('dClose').value==='00:00'?'24:00':$('dClose').value,location:$('dLoc').value,note:$('dNote').value}).then(function(j){toast(j.count+' day'+(j.count>1?'s':'')+' saved');['dFrom','dTo','dLoc','dNote','dOpen','dClose'].forEach(function(i){$(i).value=''});loadSchedule()}).catch(function(e){toast(e.message,1)})};
 $('dList').addEventListener('click',function(e){var d=e.target.getAttribute('data-ddel');if(d)api('DELETE','/api/admin/schedule/days/'+d).then(loadSchedule)});
 
 // ---------- checklists ----------

@@ -314,8 +314,15 @@ router.put('/api/admin/schedule/days', ownerOnly, (req, res) => {
     for (let d = b.date; d <= last && dates.length < 120; d = gcal.addDays(d, 1)) dates.push(d);
   }
   if (!dates.length) return res.status(400).json({ error: 'Pick a date.' });
-  const up = db.prepare('INSERT INTO days (date, closed, location, note) VALUES (?,?,?,?) ON CONFLICT(date) DO UPDATE SET closed = excluded.closed, location = excluded.location, note = excluded.note');
-  db.transaction(() => dates.forEach((d) => up.run(d, b.closed ? 1 : 0, b.closed ? '' : clean(b.location, 200), clean(b.note, 120))))();
+  let open = '', close = '';
+  if (!b.closed && (b.open || b.close)) {
+    if (!isTime(b.open) || !(isTime(b.close) || b.close === '24:00')) return res.status(400).json({ error: 'Pick both a start and an end time.' });
+    if (b.close !== '24:00' && b.close <= b.open) return res.status(400).json({ error: 'The end time has to be after the start time.' });
+    open = b.open; close = b.close;
+  }
+  if (b.type === 'hours' && !open) return res.status(400).json({ error: 'Pick the hours you\'re working that day.' });
+  const up = db.prepare('INSERT INTO days (date, closed, location, note, open_time, close_time) VALUES (?,?,?,?,?,?) ON CONFLICT(date) DO UPDATE SET closed = excluded.closed, location = excluded.location, note = excluded.note, open_time = excluded.open_time, close_time = excluded.close_time');
+  db.transaction(() => dates.forEach((d) => up.run(d, b.closed ? 1 : 0, b.closed || b.type === 'hours' ? '' : clean(b.location, 200), clean(b.note, 120), open, close)))();
   gcal.clearBusy();
   res.json({ ok: true, count: dates.length });
 });

@@ -18,8 +18,10 @@
   .rules{text-align:left;font-size:13.5pt;line-height:1.45;border-top:3px double #000;padding-top:12px}
   .rules p{margin:0 0 10px}
   .rules b{text-transform:uppercase}
-  .print{margin:20px auto;display:block;padding:14px 28px;font-size:17px;background:#c8161d;color:#fff;border:0;cursor:pointer}
-  @media print{.print{display:none}}
+  .print-box{text-align:center;margin:20px auto 30px;font-family:Arial,sans-serif}
+  .print{display:inline-block;padding:14px 28px;font-size:17px;background:#c8161d;color:#fff;border:0;cursor:pointer;text-decoration:none;font-weight:700}
+  .print-tip{font-size:13px;color:#555;margin:10px 16px 0}
+  @media print{.print-box{display:none}}
 </style>
 </head>
 <body>
@@ -35,6 +37,9 @@
     <p>Thank you! - Selena</p>
   </div>
 </div>
-<button class="print" onclick="window.print()">Print this sign</button>
+<div class="print-box">
+  <a class="print" href="/line-sign.pdf" target="_blank" rel="noopener">Print or save this sign</a>
+  <p class="print-tip">Opens a ready-to-print PDF. On a phone, tap the Share button, then Print (or save it to Files).</p>
+</div>
 </body>
 </html>
