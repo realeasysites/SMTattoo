@@ -10,7 +10,7 @@
 <title>Studio | Selena Maria Tattoos</title>
 <link rel="icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/img/icon-180.png">
-<link rel="manifest" href="/site.webmanifest">
+<link rel="manifest" href="/admin.webmanifest">
 <style>
 :root{--ink:#0d0a0b;--ink2:#161113;--stone:#221b1d;--line:#3a2c2e;--bone:#efe7dc;--gray:#a39a95;--red:#c8161d;--red2:#f2353a;--ok:#3fa46a}
 *{box-sizing:border-box}
@@ -138,6 +138,7 @@ th{font-size:13px;color:var(--gray);text-transform:uppercase;letter-spacing:.05e
 <header>
   <img src="/img/logo-sm.webp" alt="Selena Maria Tattoos">
   <div class="who" id="who"></div>
+  <button class="btn ghost sm" id="shareBook" type="button" style="white-space:nowrap" title="Share or copy your booking link">Booking link</button>
   <form method="post" action="/admin/logout"><button type="submit">Sign out</button></form>
 </header>
 <nav class="tabs" id="tabs">
@@ -395,7 +396,10 @@ var STAGE_LABEL={requested:'New request',design:'Designing',approved:'Approved',
 // ---------- boot ----------
 api('GET','/api/admin/me').then(function(me){
   ME=me;
-  $('who').innerHTML=(owner()?'Signed in as <b>Selena</b>':'Signed in as <b>'+esc(me.staff_label)+'</b>')+(me.calendar?'<br>Google Calendar linked':'<br>Calendar not linked yet');
+  $('shareBook').onclick=function(){var url=location.origin+'/book',t='Book a tattoo with Selena Maria';
+  if(navigator.share){navigator.share({title:t,text:t,url:url}).catch(function(){});return}
+  (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(function(){toast('Booking link copied: '+url)}).catch(function(){prompt('Copy your booking link:',url)})};
+$('who').innerHTML=(owner()?'Signed in as <b>Selena</b>':'Signed in as <b>'+esc(me.staff_label)+'</b>')+(me.calendar?'<br>Google Calendar linked':'<br>Calendar not linked yet');
   if(!owner())[].forEach.call(document.querySelectorAll('[data-owner]'),function(el){el.hidden=true});
   api('GET','/api/admin/services').then(function(j){SERVICES=j.services;$('acService').innerHTML='<option value="">Pick one</option>'+SERVICES.map(function(s){return'<option value="'+s.id+'">'+esc(s.name)+'</option>'}).join('')});
   var h=location.hash;
