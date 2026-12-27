@@ -39,9 +39,11 @@ router.get(['/admin', '/admin/'], noStore, requireLogin, (req, res) => res.sendF
 router.use('/api/admin', noStore, requireLogin, express.json({ limit: '60kb' }));
 const isOwner = (req) => req.role === 'owner';
 
-router.get('/api/admin/me', (req, res) => {
+let calCheck = { at: 0, ok: false };
+router.get('/api/admin/me', async (req, res) => {
   const s = getSettings();
-  res.json({ role: req.role, staff_label: s.staff_label, calendar: gcal.enabled(), site: siteUrl() });
+  if (Date.now() - calCheck.at > 5 * 60000) { try { calCheck = { at: Date.now(), ok: gcal.enabled() && (await gcal.check()).ok }; } catch (e) { calCheck = { at: Date.now(), ok: false }; } }
+  res.json({ role: req.role, staff_label: s.staff_label, calendar: calCheck.ok, calendar_key: gcal.enabled(), site: siteUrl() });
 });
 
 // ---------- tattoo projects (requests -> healed) ----------
@@ -174,14 +176,16 @@ router.post('/api/admin/projects/:id/schedule', ownerOnly, async (req, res) => {
   const clash = db.prepare("SELECT code, first_name, appt_start, minutes FROM projects WHERE stage = 'scheduled' AND id != ? AND substr(appt_start,1,10) = ?").all(p.id, b.date)
     .find((o) => { const a = slots.toMin(o.appt_start.slice(11)), s = slots.toMin(b.time); return a < s + minutes && s < a + o.minutes; });
   if (clash && !b.force) return res.status(409).json({ error: `That overlaps ${clash.first_name} ${clash.last_name || ''}'s appointment. Book it anyway?`, clash: true });
-  let eventId = p.gcal_event_id;
-  try { eventId = await gcal.upsertEvent({ ...p, location }, start, minutes); }
-  catch (e) { return res.status(502).json({ error: 'Google Calendar didn\'t take it: ' + e.message + '. Nothing was changed.' }); }
+  let eventId = p.gcal_event_id, calWarn = '';
+  if (gcal.enabled()) {
+    try { eventId = await gcal.upsertEvent({ ...p, location }, start, minutes); }
+    catch (e) { console.error('calendar add failed:', e.message); calWarn = 'Booked on your site, but Google Calendar didn\'t take it (' + e.message + ').'; }
+  }
   db.prepare("UPDATE projects SET stage = 'scheduled', appt_start = ?, minutes = ?, location = ?, gcal_event_id = ?, updated_at = datetime('now') WHERE id = ?").run(start, minutes, location, eventId || null, p.id);
   const fresh = db.prepare('SELECT * FROM projects WHERE id = ?').get(p.id);
   const shaped = shape(fresh, req);
   if (b.email_client) mailer.clientConfirmed(fresh, shaped.texts.confirm);
-  res.json({ ok: true, project: shaped, calendar: !!eventId });
+  res.json({ ok: true, project: shaped, calendar: !!eventId && !calWarn, warning: calWarn });
 });
 
 // Photos on a project: client references, progress, finished/healed.

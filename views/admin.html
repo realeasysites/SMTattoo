@@ -161,7 +161,7 @@ th{font-size:13px;color:var(--gray);text-transform:uppercase;letter-spacing:.05e
     </div>
     <div class="chips" id="pChips">
       <button data-v="requested" aria-pressed="true">New requests <span class="n" data-c="requested"></span></button>
-      <button data-v="working">Designing <span class="n" data-c="working"></span></button>
+      <button data-v="working">Designing &amp; approved <span class="n" data-c="working"></span></button>
       <button data-v="upcoming">Booked <span class="n" data-c="scheduled"></span></button>
       <button data-v="healing">Healing <span class="n" data-c="healing2"></span></button>
       <button data-v="followup">4-week follow-ups <span class="n" data-c="followup"></span></button>
@@ -380,7 +380,7 @@ th{font-size:13px;color:var(--gray);text-transform:uppercase;letter-spacing:.05e
 var ME={role:'staff'},TAB='projects',VIEW='requested',SERVICES=[],GKIND='work',OPEN_ID=null;
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function toast(t,err){var d=document.createElement('div');d.className='toast'+(err?' err':'');d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},err?5000:2600)}
+function toast(t,err){var d=document.createElement('div');d.className='toast'+(err?' err':'');d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},(err||t.length>60)?6000:2600)}
 function api(method,url,body){
   var o={method:method,headers:{}};
   if(body instanceof FormData)o.body=body;else if(body!==undefined){o.headers['Content-Type']='application/json';o.body=JSON.stringify(body)}
@@ -399,7 +399,7 @@ api('GET','/api/admin/me').then(function(me){
   $('shareBook').onclick=function(){var url=location.origin+'/book',t='Book a tattoo with Selena Maria';
   if(navigator.share){navigator.share({title:t,text:t,url:url}).catch(function(){});return}
   (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(function(){toast('Booking link copied: '+url)}).catch(function(){prompt('Copy your booking link:',url)})};
-$('who').innerHTML=(owner()?'Signed in as <b>Selena</b>':'Signed in as <b>'+esc(me.staff_label)+'</b>')+(me.calendar?'<br>Google Calendar linked':'<br>Calendar not linked yet');
+$('who').innerHTML=(owner()?'Signed in as <b>Selena</b>':'Signed in as <b>'+esc(me.staff_label)+'</b>')+(me.calendar?'<br>Google Calendar linked':(me.calendar_key?'<br><span style="color:var(--red2)">Calendar not shared yet</span>':'<br>Calendar not linked yet'));
   if(!owner())[].forEach.call(document.querySelectorAll('[data-owner]'),function(el){el.hidden=true});
   api('GET','/api/admin/services').then(function(j){SERVICES=j.services;$('acService').innerHTML='<option value="">Pick one</option>'+SERVICES.map(function(s){return'<option value="'+s.id+'">'+esc(s.name)+'</option>'}).join('')});
   var h=location.hash;
@@ -495,7 +495,7 @@ function wire(p){
     var sb=e.target.closest('[data-stage]');if(sb){
       var s=sb.getAttribute('data-stage');
       if((s==='cancelled'||s==='denied')&&!confirm(s==='cancelled'?'Cancel this'+(p.stage==='scheduled'?' appointment? It comes off your Google Calendar.':'?'):'Turn down this request?'))return;
-      api('PATCH','/api/admin/projects/'+p.id,{stage:s}).then(function(){toast('Updated');openProject(p.id);loadProjects()}).catch(function(e){toast(e.message,1)});
+      api('PATCH','/api/admin/projects/'+p.id,{stage:s}).then(function(){toast(s==='approved'&&!p.appt_start?'Approved. It moves to Booked once you pick a day and time under "Schedule it" and tap Book it.':'Updated');openProject(p.id);loadProjects()}).catch(function(e){toast(e.message,1)});
     }
   };
   $('pNotesSave').onclick=function(){api('PATCH','/api/admin/projects/'+p.id,{notes:$('pNotes').value}).then(function(){toast('Notes saved')}).catch(function(e){toast(e.message,1)})};
@@ -518,7 +518,7 @@ function wire(p){
     var body={date:$('scDate').value,time:$('scTime').value,minutes:$('scMin').value,location:$('scLoc').value,email_client:!!($('scEmail')&&$('scEmail').checked),force:force===true};
     $('scGo').disabled=true;
     api('POST','/api/admin/projects/'+p.id+'/schedule',body).then(function(j){
-      toast(j.calendar?'Booked and on your Google Calendar':'Booked');loadProjects();draw(j.project);
+      toast(j.warning?j.warning:(j.calendar?'Booked and on your Google Calendar':'Booked'),!!j.warning);loadProjects();draw(j.project);
     }).catch(function(e){
       if(e.data&&e.data.clash&&confirm(e.message))return $('scGo').onclick(true);
       toast(e.message,1);
